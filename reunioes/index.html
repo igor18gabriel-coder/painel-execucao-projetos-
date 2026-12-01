@@ -13,7 +13,7 @@
    COLOUR and TYPE: igual ao Painel de Resultados — azul #003caa, cartões #032d82, destaque #0a5cff, amarelo #f5c400, logo UNIFM; Roboto Condensed
    LAYOUT: faixa marinho com data e placar do dia; abaixo a lista; filtros por closer; diálogos para cadastrar e remarcar */
 :root{color-scheme:dark;--bg:#003caa;--ink:#ffffff;--mut:rgba(255,255,255,.74);--line:rgba(255,255,255,.14);--card:#032d82;--soft:#02276f;--hi:#0a5cff;
---navy:#032d82;--gold:#f5c400;--goldtx:#0b1b3f;--goldS:#4a3d0a;--ok:#6ee7a0;--okS:#0f4a35;--bad:#ff9d90;--badS:#5a1f2a;--rem:#ffc46b;--remS:#4a3512}
+--navy:#032d82;--gold:#f5c400;--goldtx:#0b1b3f;--goldS:#4a3d0a;--ok:#6ee7a0;--okS:#0f4a35;--bad:#ff9d90;--badS:#5a1f2a;--rem:#ffc46b;--remS:#4a3512;--dq:#d4bfff;--dqS:#3d2a6b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Roboto Condensed","Arial Narrow",Roboto,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -39,7 +39,7 @@ h1{font:800 clamp(22px,2.6vw,34px)/1.05 "Roboto Condensed",sans-serif;margin:0;t
 .dnav button,.dnav input{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#032d82;color:#fff;padding:0 12px}
 .dnav input{font-size:16px;color-scheme:dark}
 .dnav .hoje{background:var(--gold);border-color:var(--gold);color:var(--goldtx);font-weight:700}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
 .kpi{background:var(--card);border-radius:6px;padding:14px 10px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;text-align:center;gap:6px}
 .kpi b{display:block;font:800 clamp(28px,3.4vw,54px)/1 "Roboto Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kpi span{font-size:clamp(12px,1.2vw,18px);text-transform:uppercase;letter-spacing:.02em}
@@ -62,12 +62,13 @@ h1{font:800 clamp(22px,2.6vw,34px)/1.05 "Roboto Condensed",sans-serif;margin:0;t
 .note{font-size:13px;color:var(--mut);margin:0 0 10px}
 .list{display:grid;gap:10px}
 .row{display:grid;grid-template-columns:100px 46px minmax(0,1fr) auto;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.row.nao_veio,.row.remarcada{background:var(--soft)}
+.row.nao_veio,.row.remarcada,.row.desqualificado{background:var(--soft)}
 .hora{font:800 28px/1 "Roboto Condensed",sans-serif;white-space:nowrap;padding-top:4px}
 .box{width:44px;height:44px;border:2.5px solid rgba(255,255,255,.8);border-radius:8px;display:grid;place-items:center;background:var(--card);font:700 22px/1 "Roboto Condensed",sans-serif}
 .box.realizada{color:var(--ink)}
 .box.venda{border-color:var(--ok);color:var(--ok);background:var(--okS)}
 .box.nao_veio{border-color:var(--bad);color:var(--bad);background:var(--badS)}
+.box.desqualificado{border-color:var(--dq);color:var(--dq);background:var(--dqS)}
 .box.remarcada{border-color:var(--rem);color:var(--rem);background:var(--remS);border-radius:50%}
 .nm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:20px;line-height:1.2}
 .seg{display:inline-flex;gap:3px}
@@ -78,8 +79,9 @@ h1{font:800 clamp(22px,2.6vw,34px)/1.05 "Roboto Condensed",sans-serif;margin:0;t
 .tag.venda{background:var(--okS);color:var(--ok)}.tag.sem{background:var(--badS);color:var(--bad)}
 .tag.pend{background:var(--goldS);color:var(--rem)}.tag.rem{background:var(--remS);color:var(--rem)}
 .tag.nv{background:var(--badS);color:var(--bad)}
+.tag.dq{background:var(--dqS);color:var(--dq)}
 .ctrl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg2{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg2 button{min-height:38px;padding:0 11px;border:0;border-right:1px solid var(--line);background:transparent;font-size:14px;font-weight:600}
 .seg2 button:last-child{border-right:0}
 .seg2 button[aria-pressed=true]{background:var(--navy);color:#fff}
@@ -136,7 +138,7 @@ body.tv .hora{font-size:3.13vh;padding:0}
 body.tv .row.prox .hora{background:var(--gold);color:var(--goldtx);border-radius:.74vh;padding:.46vh 0;text-align:center}
 body.tv .box{width:4.05vh;height:4.05vh;font-size:2.48vh;border-width:.28vh;border-color:rgba(255,255,255,.8)}
 body.tv .box.realizada{color:#eef2fb}
-body.tv .box.venda{border-color:var(--ok)}body.tv .box.nao_veio{border-color:var(--bad)}body.tv .box.remarcada{border-color:var(--rem)}
+body.tv .box.venda{border-color:var(--ok)}body.tv .box.nao_veio{border-color:var(--bad)}body.tv .box.remarcada{border-color:var(--rem)}body.tv .box.desqualificado{border-color:var(--dq)}
 body.tv .nm{font-size:2.48vh;gap:.6vw}
 body.tv .seg i{font-size:1.66vh;padding:.28vh .46vh}
 body.tv .tag{font-size:1.47vh;padding:.18vh .64vh}
@@ -148,6 +150,7 @@ body.tv .tvacts button{min-height:4.23vh;padding:0 1.4vw;border-radius:.92vh;bor
 body.tv .tvacts button[aria-pressed=true]{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.8)}
 body.tv .tvacts button[data-tv=venda][aria-pressed=true]{background:var(--okS);border-color:var(--ok);color:var(--ok)}
 body.tv .tvacts button[data-tv=nao_veio][aria-pressed=true]{background:var(--badS);border-color:var(--bad);color:var(--bad)}
+body.tv .tvacts button[data-tv=desqualificado][aria-pressed=true]{background:var(--dqS);border-color:var(--dq);color:var(--dq)}
 body.tv .tvacts button[data-tv=remarcar][aria-pressed=true]{background:var(--remS);border-color:var(--rem);color:var(--rem)}
 body.tv .tvacts button.on{background:var(--gold);border-color:var(--gold);color:var(--goldtx);transform:scale(1.06)}
 body.tv .dica{display:block;position:fixed;left:1vw;bottom:.92vh;padding:.55vh 1vw;border-radius:.92vh;background:#032d82ee;color:rgba(255,255,255,.74);font-size:1.47vh}
@@ -220,7 +223,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
     </div>
     <label>Closer responsável<input type="text" id="f_closer" list="closers" autocomplete="off"></label>
     <div class="g2">
-      <label>Status<select id="f_status"><option value="agendada">Agendada</option><option value="realizada">Realizada</option><option value="remarcada">Remarcada</option><option value="nao_veio">Não compareceu</option></select></label>
+      <label>Status<select id="f_status"><option value="agendada">Agendada</option><option value="realizada">Realizada</option><option value="remarcada">Remarcada</option><option value="nao_veio">Não compareceu</option><option value="desqualificado">Desqualificado em call</option></select></label>
       <label>Resultado<select id="f_res"><option value="">Pendente</option><option value="venda">Deu venda</option><option value="sem_venda">Sem venda</option></select></label>
     </div>
     <label>Observação<textarea id="f_obs" placeholder="ex.: esposa vai participar"></textarea></label>
@@ -265,7 +268,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const SEG_PAD=[{c:'P',n:'Pizzaria'},{c:'H',n:'Hamburgueria'},{c:'J',n:'Japonês'},{c:'C',n:'Chinês'},{c:'M',n:'Marmitaria'},{c:'S',n:'Salgados'},{c:'D',n:'Doceria'}];
-const ST={agendada:'Agendada',realizada:'Realizada',remarcada:'Remarcada',nao_veio:'Não veio'};
+const ST={agendada:'Agendada',realizada:'Realizada',remarcada:'Remarcada',nao_veio:'Não veio',desqualificado:'Desqualificado'};
 let selId='',selBtn=0,proxId='',reunioes=[],segs=SEG_PAD.slice(),dia=iso(new Date()),filtro='',editId=null,remId=null;
 
 const fmtFat=v=>{const n=Number(v);if(!n&&n!==0||v===''||v==null)return '';return n>=1000?'R$ '+(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':'R$ '+n.toLocaleString('pt-BR')+' mil'};
@@ -276,6 +279,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 function boxOf(r){
   if(r.status==='realizada')return r.resultado==='venda'?['venda','✓']:['realizada','✓'];
   if(r.status==='nao_veio')return['nao_veio','✗'];
+  if(r.status==='desqualificado')return['desqualificado','⊘'];
   if(r.status==='remarcada')return['remarcada','R'];
   return['',''];
 }
@@ -285,10 +289,10 @@ function render(){
   $('#titulo').textContent=dia===iso(new Date())?'Reuniões de hoje':'Reuniões · '+fmtDia(dia);
   const doDia=reunioes.filter(r=>r.data===dia);
   // KPIs
-  const real=doDia.filter(r=>r.status==='realizada'),vendas=real.filter(r=>r.resultado==='venda'),nv=doDia.filter(r=>r.status==='nao_veio'),rem=doDia.filter(r=>r.status==='remarcada');
+  const real=doDia.filter(r=>r.status==='realizada'),vendas=real.filter(r=>r.resultado==='venda'),nv=doDia.filter(r=>r.status==='nao_veio'),rem=doDia.filter(r=>r.status==='remarcada'),dq=doDia.filter(r=>r.status==='desqualificado');
   const comp=real.length+nv.length?Math.round(real.length/(real.length+nv.length)*100)+'%':'—';
   const conv=real.length?Math.round(vendas.length/real.length*100)+'%':'—';
-  $('#kpis').innerHTML=[[doDia.length,'reuniões no dia'],[real.length,'realizadas'],[vendas.length+' · '+conv,'vendas · conversão'],[nv.length,'não compareceram'],[rem.length,'remarcadas']]
+  $('#kpis').innerHTML=[[doDia.length,'reuniões no dia'],[real.length,'realizadas'],[vendas.length+' · '+conv,'vendas · conversão'],[nv.length,'não compareceram'],[rem.length,'remarcadas'],[dq.length,'desqualificados']]
     .map(([b,s],i)=>`<div class="kpi${i===2?' g':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')+leadCard();
   // closers
   const cls=[...new Set(reunioes.map(r=>r.closer).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
@@ -316,12 +320,13 @@ function rowHtml(r){
   let tag='';
   if(r.status==='realizada')tag=r.resultado==='venda'?'<span class="tag venda">Venda</span>':r.resultado==='sem_venda'?'<span class="tag sem">Sem venda</span>':'<span class="tag pend">Resultado pendente</span>';
   else if(r.status==='nao_veio')tag='<span class="tag nv">Não compareceu</span>';
+  else if(r.status==='desqualificado')tag='<span class="tag dq">Desqualificado em call</span>';
   else if(r.status==='remarcada')tag=`<span class="tag rem">Remarcada${r.rem_de?' · era '+esc(r.rem_de):''}</span>`;
   if(r.id===proxId)tag='<span class="tag px">Próxima</span>'+tag;
   const id=esc(r.id);
   const stBtns=Object.entries(ST).map(([k,v])=>`<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${r.status===k}">${v}</button>`).join('');
   const resBtns=r.status==='realizada'?`<div class="seg2 res" role="group" aria-label="Deu venda?">${[['venda','Deu venda'],['sem_venda','Sem venda']].map(([k,v])=>`<button type="button" data-res="${k}" data-v="${k}" data-id="${id}" aria-pressed="${r.resultado===k}">${v}</button>`).join('')}</div>`:'';
-  const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['nao_veio','Não veio',r.status==='nao_veio'],['remarcar','Remarcar',r.status==='remarcada']]
+  const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['nao_veio','Não veio',r.status==='nao_veio'],['desqualificado','Desqualificado',r.status==='desqualificado'],['remarcar','Remarcar',r.status==='remarcada']]
     .map(([k,v,on])=>`<button type="button" data-tv="${k}" data-id="${id}" aria-pressed="${on}">${v}</button>`).join('');
   return `<article class="row ${esc(r.status)}${r.id===proxId?' prox':''}" data-id="${id}">
     <div class="hora">${esc(r.hora||'--:--')}</div>
@@ -499,7 +504,7 @@ setInterval(()=>{relogio();if(tvOn()){const h=iso(new Date());if(h!==dia){dia=h;
 setInterval(()=>{if(!document.querySelector('dialog[open]'))carregar()},20000);
 setInterval(()=>{if(leads.dia===dia)carregarLeads()},10000);
 let desce=true,manualAte=0;
-const TVA=['feita','venda','nao_veio','remarcar'];
+const TVA=['feita','venda','nao_veio','desqualificado','remarcar'];
 const suave=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 function marcaSel(rolar){
   document.querySelectorAll('#lista .row[data-id]').forEach(el=>{const on=tvOn()&&el.dataset.id===selId;el.classList.toggle('sel',on);el.querySelectorAll('.tvacts button').forEach((b,i)=>b.classList.toggle('on',on&&i===selBtn))});
@@ -509,6 +514,7 @@ async function acaoTV(id,a){
   const r=reunioes.find(x=>x.id===id);if(!r)return;let d,msg;
   if(a==='feita'){d=r.status==='realizada'?{status:'agendada',resultado:''}:{status:'realizada'};msg=r.status==='realizada'?'Desmarcada':'Marcada como feita'}
   else if(a==='venda'){d=r.resultado==='venda'?{resultado:''}:{status:'realizada',resultado:'venda'};msg=r.resultado==='venda'?'Venda desmarcada':'Venda registrada'}
+  else if(a==='desqualificado'){d=r.status==='desqualificado'?{status:'agendada'}:{status:'desqualificado',resultado:''};msg=r.status==='desqualificado'?'Desmarcada':'Marcada: desqualificado em call'}
   else if(a==='nao_veio'){d=r.status==='nao_veio'?{status:'agendada'}:{status:'nao_veio',resultado:''};msg=r.status==='nao_veio'?'Desmarcada':'Marcada: não veio'}
   else if(a==='remarcar'){d=r.status==='remarcada'?{status:'agendada'}:{status:'remarcada',resultado:'',remarcacoes:(Number(r.remarcacoes)||0)+1};msg=r.status==='remarcada'?'Desmarcada':'Marcada como remarcada'}
   if(d&&await salvar(id,d))toast(r.cliente+': '+msg);
