@@ -28,6 +28,14 @@ button{cursor:pointer}
 .vsep{width:1px;align-self:stretch;min-height:56px;background:rgba(255,255,255,.35)}
 .lema{letter-spacing:.32em;font-size:clamp(11px,1.1vw,17px);line-height:1.8;text-transform:uppercase}
 .spacer{flex:1 1 0}
+.metadia{min-width:clamp(150px,15vw,260px)}
+.metadia .ml{letter-spacing:.24em;font-size:clamp(11px,1vw,15px);text-transform:uppercase;color:var(--mut)}
+.metadia .mv{font-weight:800;font-size:clamp(30px,3.6vw,56px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.metadia .mv small{font-size:.5em;font-weight:600;color:var(--mut)}
+.metadia .mbar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin:6px 0 5px;overflow:hidden}
+.metadia .mbar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.metadia .mf{font-size:clamp(13px,1.2vw,19px);font-weight:700}
+.metadia.ok .mf,.metadia.ok .mv{color:var(--gold)}
 .clock .cdia{font-size:clamp(13px,1.2vw,19px);letter-spacing:.04em;text-transform:capitalize}
 .clock .cdata{font-size:clamp(18px,1.9vw,30px);font-weight:600}
 .clock .chora{font-size:clamp(36px,4.6vw,72px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
@@ -122,7 +130,7 @@ body.tv .dnav,body.tv .bar,body.tv .ctrl,body.tv .cl button,body.tv #aviso,body.
 body.tv .sair{display:block}
 body.tv .hdr{position:sticky;top:0;z-index:5;box-shadow:0 .6vh 1.2vh #0006}
 body.tv .hdr{background:var(--bg)}body.tv .logo{height:8vh}body.tv .brandrow{gap:1vw}body.tv .bt b{font-size:3.6vh}body.tv .bt span{font-size:1.7vh}body.tv .marca{margin-bottom:1vh;gap:1.6vw}body.tv .vsep{min-height:6vh}
-body.tv .lema{font-size:1.5vh}body.tv .clock .cdia{font-size:1.6vh}body.tv .clock .cdata{font-size:2.4vh}body.tv .clock .chora{font-size:6vh}
+body.tv .lema{font-size:1.5vh}body.tv .meta{min-width:15vw}body.tv .metadia .ml{font-size:1.45vh}body.tv .metadia .mv{font-size:5.4vh}body.tv .metadia .mbar{height:.6vh;margin:.6vh 0 .5vh}body.tv .metadia .mf{font-size:2vh}body.tv .clock .cdia{font-size:1.6vh}body.tv .clock .cdata{font-size:2.4vh}body.tv .clock .chora{font-size:6vh}
 body.tv .top{padding:1.4vh 2vw 1.2vh}
 body.tv .hd{margin:.37vh 0 .92vh;align-items:center}
 body.tv h1{font-size:2.8vh}
@@ -177,7 +185,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
     <div class="spacer"></div>
     <div class="clock"><div class="cdia" id="rel-dia"></div><div class="cdata" id="rel-data"></div><div class="chora" id="rel-hora"></div></div>
     <div class="vsep"></div>
-    <div class="lema">Disciplina hoje.<br>Liberdade sempre.</div>
+    <div class="metadia" id="meta" aria-live="polite"></div>
   </div>
   <div class="hd">
     <h1 id="titulo">Reuniões do dia</h1>
@@ -269,7 +277,7 @@ const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const SEG_PAD=[{c:'P',n:'Pizzaria'},{c:'H',n:'Hamburgueria'},{c:'J',n:'Japonês'},{c:'C',n:'Chinês'},{c:'M',n:'Marmitaria'},{c:'S',n:'Salgados'},{c:'D',n:'Doceria'}];
 const ST={agendada:'Agendada',realizada:'Realizada',remarcada:'Remarcada',nao_veio:'Não veio',desqualificado:'Desqualificado'};
-let selId='',selBtn=0,proxId='',proxIds=new Set(),reunioes=[],segs=SEG_PAD.slice(),dia=iso(new Date()),filtro='',editId=null,remId=null;
+let metaDia=10,selId='',selBtn=0,proxId='',proxIds=new Set(),reunioes=[],segs=SEG_PAD.slice(),dia=iso(new Date()),filtro='',editId=null,remId=null;
 
 const fmtFat=v=>{const n=Number(v);if(!n&&n!==0||v===''||v==null)return '';return n>=1000?'R$ '+(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':'R$ '+n.toLocaleString('pt-BR')+' mil'};
 const fmtDia=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})};
@@ -292,6 +300,9 @@ function render(){
   const real=doDia.filter(r=>r.status==='realizada'),vendas=real.filter(r=>r.resultado==='venda'),nv=doDia.filter(r=>r.status==='nao_veio'),rem=doDia.filter(r=>r.status==='remarcada'),dq=doDia.filter(r=>r.status==='desqualificado');
   const comp=real.length+nv.length?Math.round(real.length/(real.length+nv.length)*100)+'%':'—';
   const conv=real.length?Math.round(vendas.length/real.length*100)+'%':'—';
+  {const feitas=doDia.length,falta=Math.max(0,metaDia-feitas),pct=metaDia?Math.min(100,Math.round(feitas/metaDia*100)):0,m=$('#meta');
+   m.className='metadia'+(falta===0&&metaDia>0?' ok':'');
+   m.innerHTML=`<div class="ml">Meta do dia</div><div class="mv">${feitas}<small> / ${metaDia} reuniões</small></div><div class="mbar"><i style="width:${pct}%"></i></div><div class="mf">${falta===0?'Meta batida!':'Faltam '+falta+(falta===1?' reunião':' reuniões')}</div>`;}
   $('#kpis').innerHTML=[[doDia.length,'reuniões no dia'],[real.length,'realizadas'],[vendas.length+' · '+conv,'vendas · conversão'],[nv.length,'não compareceram'],[rem.length,'remarcadas'],[dq.length,'desqualificados']]
     .map(([b,s],i)=>`<div class="kpi${i===2?' g':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')+leadCard();
   // closers
@@ -410,7 +421,8 @@ async function carregarLeads(){
     leads={dia:d,total:t,ultimo:r&&r.ultimo_em||null};render();
   }catch(_){}finally{buscandoLeads=false}
 }
-async function carregarSegs(){try{const c=await api('reu_config?select=valor&chave=eq.segmentos');const l=c&&c[0]&&c[0].valor;if(Array.isArray(l)&&l.length){segs=l.map(x=>({c:String(x.c||''),n:String(x.n||'')}));render()}}catch(_){}}
+async function carregarSegs(){try{const mc=await api('reu_config?select=valor&chave=eq.meta_dia');const mv=Number(mc&&mc[0]&&mc[0].valor);if(mv>0){metaDia=mv;render()}}catch(_){}
+  try{const c=await api('reu_config?select=valor&chave=eq.segmentos');const l=c&&c[0]&&c[0].valor;if(Array.isArray(l)&&l.length){segs=l.map(x=>({c:String(x.c||''),n:String(x.n||'')}));render()}}catch(_){}}
 
 // ---------- eventos da lista ----------
 document.addEventListener('click',async e=>{
