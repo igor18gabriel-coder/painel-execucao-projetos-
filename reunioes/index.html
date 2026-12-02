@@ -269,7 +269,7 @@ const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const SEG_PAD=[{c:'P',n:'Pizzaria'},{c:'H',n:'Hamburgueria'},{c:'J',n:'Japonês'},{c:'C',n:'Chinês'},{c:'M',n:'Marmitaria'},{c:'S',n:'Salgados'},{c:'D',n:'Doceria'}];
 const ST={agendada:'Agendada',realizada:'Realizada',remarcada:'Remarcada',nao_veio:'Não veio',desqualificado:'Desqualificado'};
-let selId='',selBtn=0,proxId='',reunioes=[],segs=SEG_PAD.slice(),dia=iso(new Date()),filtro='',editId=null,remId=null;
+let selId='',selBtn=0,proxId='',proxIds=new Set(),reunioes=[],segs=SEG_PAD.slice(),dia=iso(new Date()),filtro='',editId=null,remId=null;
 
 const fmtFat=v=>{const n=Number(v);if(!n&&n!==0||v===''||v==null)return '';return n>=1000?'R$ '+(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':'R$ '+n.toLocaleString('pt-BR')+' mil'};
 const fmtDia=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})};
@@ -302,8 +302,9 @@ function render(){
   $('#fcloser').innerHTML=['',...clsDia].map(c=>`<button class="chip" data-f="${esc(c)}" aria-pressed="${filtro===c}">${c?esc(c)+' · '+doDia.filter(r=>(r.closer||'Sem closer')===c).length:'Todos'}</button>`).join('');
   // lista
   const vis=doDia.filter(r=>!filtro||(r.closer||'Sem closer')===filtro).sort((a,b)=>(a.hora||'').localeCompare(b.hora||'')||(a.cliente||'').localeCompare(b.cliente||''));
-  proxId='';
-  if(dia===iso(new Date())){const a=new Date(Date.now()-30*60000),lim=pad(a.getHours())+':'+pad(a.getMinutes());const p=vis.find(r=>r.status==='agendada'&&(r.hora||'')>=lim);if(p)proxId=p.id}
+  proxId='';proxIds=new Set();
+  if(dia===iso(new Date())){const a=new Date(Date.now()-30*60000),lim=pad(a.getHours())+':'+pad(a.getMinutes());const p=vis.find(r=>r.status==='agendada'&&(r.hora||'')>=lim);
+    if(p){proxId=p.id;vis.forEach(r=>{if(r.status==='agendada'&&r.hora===p.hora)proxIds.add(r.id)})}}
   $('#lista').innerHTML=vis.length?vis.map(rowHtml).join(''):`<div class="empty">Nenhuma reunião ${filtro?'deste closer ':''}neste dia.<br><button class="btn pri" style="margin-top:12px" data-nova>+ Nova reunião</button></div>`;
   marcaSel(false);
 }
@@ -322,13 +323,13 @@ function rowHtml(r){
   else if(r.status==='nao_veio')tag='<span class="tag nv">Não compareceu</span>';
   else if(r.status==='desqualificado')tag='<span class="tag dq">Desqualificado em call</span>';
   else if(r.status==='remarcada')tag=`<span class="tag rem">Remarcada${r.rem_de?' · era '+esc(r.rem_de):''}</span>`;
-  if(r.id===proxId)tag='<span class="tag px">Próxima</span>'+tag;
+  if(proxIds.has(r.id))tag='<span class="tag px">Próxima</span>'+tag;
   const id=esc(r.id);
   const stBtns=Object.entries(ST).map(([k,v])=>`<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${r.status===k}">${v}</button>`).join('');
   const resBtns=r.status==='realizada'?`<div class="seg2 res" role="group" aria-label="Deu venda?">${[['venda','Deu venda'],['sem_venda','Sem venda']].map(([k,v])=>`<button type="button" data-res="${k}" data-v="${k}" data-id="${id}" aria-pressed="${r.resultado===k}">${v}</button>`).join('')}</div>`:'';
   const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['nao_veio','Não veio',r.status==='nao_veio'],['desqualificado','Desqualificado',r.status==='desqualificado'],['remarcar','Remarcar',r.status==='remarcada']]
     .map(([k,v,on])=>`<button type="button" data-tv="${k}" data-id="${id}" aria-pressed="${on}">${v}</button>`).join('');
-  return `<article class="row ${esc(r.status)}${r.id===proxId?' prox':''}" data-id="${id}">
+  return `<article class="row ${esc(r.status)}${proxIds.has(r.id)?' prox':''}" data-id="${id}">
     <div class="hora">${esc(r.hora||'--:--')}</div>
     <div class="box ${bc}" aria-label="${esc(ST[r.status]||'')}">${bt}</div>
     <div><div class="nm">${esc(r.cliente)} ${seg} ${tag}</div>
