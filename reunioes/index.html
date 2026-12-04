@@ -568,8 +568,13 @@ function focoProximas(){
   const alvo=document.querySelector('#lista .row.prox')||document.querySelector('#lista .row.agendada');
   let y=max;
   if(alvo){const h=(document.querySelector('.hdr')||{offsetHeight:0}).offsetHeight;y=Math.min(max,Math.max(0,alvo.getBoundingClientRect().top+scrollY-h-12))}
-  if(Math.abs(scrollY-y)>4)window.scrollTo({top:y,behavior:suave()});
+  if(Math.abs(scrollY-y)>4){autoAte=Date.now()+1500;window.scrollTo({top:y,behavior:suave()})}
 }
+// qualquer rolagem feita por alguém (roda, arrastar, setinha do controle) pausa o reposicionamento
+let autoAte=0;
+const pausaManual=()=>{if(tvOn())manualAte=Date.now()+PAUSA};
+['wheel','touchstart','pointerdown','mousedown'].forEach(ev=>window.addEventListener(ev,pausaManual,{passive:true,capture:true}));
+window.addEventListener('scroll',()=>{if(tvOn()&&Date.now()>autoAte)manualAte=Date.now()+PAUSA},{passive:true});
 setInterval(()=>{if(!tvOn()||Date.now()<manualAte)return;if(selId){selId='';marcaSel(false)}focoProximas()},5000);
 relogio();
 document.body.classList.toggle('tv',tvOn());
