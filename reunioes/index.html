@@ -318,6 +318,7 @@ function render(){
     if(p){proxId=p.id;vis.forEach(r=>{if(r.status==='agendada'&&r.hora===p.hora)proxIds.add(r.id)})}}
   $('#lista').innerHTML=vis.length?vis.map(rowHtml).join(''):`<div class="empty">Nenhuma reunião ${filtro?'deste closer ':''}neste dia.<br><button class="btn pri" style="margin-top:12px" data-nova>+ Nova reunião</button></div>`;
   marcaSel(false);
+  if(typeof focoProximas==='function')requestAnimationFrame(()=>{try{focoProximas()}catch(_){}});
 }
 
 function rowHtml(r){
@@ -516,7 +517,8 @@ $('#sair').addEventListener('click',()=>{location.hash='';try{if(document.fullsc
 setInterval(()=>{relogio();if(tvOn()){const h=iso(new Date());if(h!==dia){dia=h;carregar()}else render()}},30000);
 setInterval(()=>{if(!document.querySelector('dialog[open]'))carregar()},20000);
 setInterval(()=>{if(leads.dia===dia)carregarLeads()},10000);
-let desce=true,manualAte=0;
+let manualAte=0;
+const PAUSA=120000; // depois de usar o controle, espera 2 min e volta para as próximas
 const TVA=['feita','venda','nao_veio','desqualificado','remarcar'];
 const suave=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 function marcaSel(rolar){
@@ -554,12 +556,21 @@ document.addEventListener('keydown',e=>{
   else if(k==='PageUp'||k==='ChannelUp'||c===33||c===427){window.scrollBy({top:-passo,behavior:suave()})}
   else if(selId&&(k==='Escape'||c===461||c===10009)){selId='';marcaSel(false)}
   else ok=false;
-  if(ok){e.preventDefault();manualAte=Date.now()+60000}
+  if(ok){e.preventDefault();manualAte=Date.now()+PAUSA}
 });
 // TV com setinha de mouse: clicar na linha seleciona
-$('#lista').addEventListener('click',e=>{if(!tvOn()||e.target.closest('button'))return;const row=e.target.closest('.row[data-id]');if(!row)return;selId=row.dataset.id;manualAte=Date.now()+60000;marcaSel(false)});
-setInterval(()=>{if(!tvOn()||Date.now()<manualAte)return;if(selId){selId='';marcaSel(false)}const el=document.scrollingElement||document.documentElement,max=el.scrollHeight-innerHeight;if(max<20)return;
-  const fim=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';window.scrollTo({top:desce?max:0,behavior:fim});desce=!desce},15000);
+$('#lista').addEventListener('click',e=>{if(!tvOn()||e.target.closest('button'))return;const row=e.target.closest('.row[data-id]');if(!row)return;selId=row.dataset.id;manualAte=Date.now()+PAUSA;marcaSel(false)});
+// modo TV: sem rolagem automática; a tela fica parada nas próximas reuniões
+function focoProximas(){
+  if(!tvOn()||Date.now()<manualAte||document.querySelector('dialog[open]'))return;
+  const el=document.scrollingElement||document.documentElement,max=el.scrollHeight-innerHeight;
+  if(max<20){if(scrollY>0)window.scrollTo({top:0});return}
+  const alvo=document.querySelector('#lista .row.prox')||document.querySelector('#lista .row.agendada');
+  let y=max;
+  if(alvo){const h=(document.querySelector('.hdr')||{offsetHeight:0}).offsetHeight;y=Math.min(max,Math.max(0,alvo.getBoundingClientRect().top+scrollY-h-12))}
+  if(Math.abs(scrollY-y)>4)window.scrollTo({top:y,behavior:suave()});
+}
+setInterval(()=>{if(!tvOn()||Date.now()<manualAte)return;if(selId){selId='';marcaSel(false)}focoProximas()},5000);
 relogio();
 document.body.classList.toggle('tv',tvOn());
 if(tvOn())try{document.body.focus({preventScroll:true})}catch(_){}
