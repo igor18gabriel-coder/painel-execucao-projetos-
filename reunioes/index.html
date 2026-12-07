@@ -164,6 +164,15 @@ body.tv .tvacts button.on{background:var(--gold);border-color:var(--gold);color:
 body.tv .dica{display:block;position:fixed;left:1vw;bottom:.92vh;padding:.55vh 1vw;border-radius:.92vh;background:#032d82ee;color:rgba(255,255,255,.74);font-size:1.47vh}
 body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
 @media(prefers-reduced-motion:reduce){body.tv .tvacts button.on{transform:none}}
+.pick{position:fixed;inset:0;z-index:50;background:#00153fcc;display:grid;place-items:center}
+.pick[hidden]{display:none}
+.pbox{background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:2.4vh 2.4vw;min-width:min(90vw,520px)}
+.pt{font-weight:800;font-size:clamp(20px,3vh,34px);margin-bottom:1.6vh}
+.pl{display:grid;gap:1vh}
+.pl button{min-height:max(48px,6vh);border-radius:10px;border:2px solid rgba(255,255,255,.18);background:var(--soft);color:var(--ink);font:700 clamp(20px,3vh,32px)/1 "Roboto Condensed",sans-serif;text-align:left;padding:0 1.4vw}
+.pl button.on{background:var(--gold);border-color:var(--gold);color:var(--goldtx)}
+.ph{margin-top:1.6vh;font-size:clamp(13px,1.8vh,18px);color:var(--mut);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ph button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--ink)}
 @media(max-width:860px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){
@@ -267,7 +276,8 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
 <datalist id="ents"><option value="30min"><option value="45min"><option value="1h"><option value="1h30"><option value="2h"></datalist>
 <div class="toast" id="toast" role="status"></div>
 <button class="sair" id="sair">Sair do modo TV</button>
-<div class="dica">Controle: ▲▼ escolhe a reunião · ◀▶ escolhe a ação · OK marca (OK de novo desfaz)<span id="dsom"> · Som dos leads: aperte OK uma vez para ativar</span><span id="dtecla"></span></div>
+<div id="pick" class="pick" role="dialog" aria-modal="true" aria-label="Escolher closer" hidden><div class="pbox"><div class="pt"></div><div class="pl"></div><div class="ph">▲▼ escolhe · OK confirma · Voltar cancela <button type="button" data-pkx>Cancelar</button></div></div></div>
+<div class="dica">Controle: ▲▼ escolhe a reunião · ◀▶ escolhe a ação (inclui Closer) · OK marca (OK de novo desfaz)<span id="dsom"> · Som dos leads: aperte OK uma vez para ativar</span><span id="dtecla"></span></div>
 
 <script>
 {
@@ -339,8 +349,8 @@ function rowHtml(r){
   const id=esc(r.id);
   const stBtns=Object.entries(ST).map(([k,v])=>`<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${r.status===k}">${v}</button>`).join('');
   const resBtns=r.status==='realizada'?`<div class="seg2 res" role="group" aria-label="Deu venda?">${[['venda','Deu venda'],['sem_venda','Sem venda']].map(([k,v])=>`<button type="button" data-res="${k}" data-v="${k}" data-id="${id}" aria-pressed="${r.resultado===k}">${v}</button>`).join('')}</div>`:'';
-  const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['nao_veio','Não veio',r.status==='nao_veio'],['desqualificado','Desqualificado',r.status==='desqualificado'],['remarcar','Remarcar',r.status==='remarcada']]
-    .map(([k,v,on])=>`<button type="button" data-tv="${k}" data-id="${id}" aria-pressed="${on}">${v}</button>`).join('');
+  const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['nao_veio','Não veio',r.status==='nao_veio'],['desqualificado','Desqualificado',r.status==='desqualificado'],['remarcar','Remarcar',r.status==='remarcada'],['closer',r.closer?'Closer: '+r.closer:'Definir closer',false]]
+    .map(([k,v,on])=>`<button type="button" data-tv="${k}" data-id="${id}" aria-pressed="${on}">${esc(v)}</button>`).join('');
   return `<article class="row ${esc(r.status)}${proxIds.has(r.id)?' prox':''}" data-id="${id}">
     <div class="hora">${esc(r.hora||'--:--')}</div>
     <div class="box ${bc}" aria-label="${esc(ST[r.status]||'')}">${bt}</div>
@@ -519,7 +529,7 @@ setInterval(()=>{if(!document.querySelector('dialog[open]'))carregar()},20000);
 setInterval(()=>{if(leads.dia===dia)carregarLeads()},10000);
 let manualAte=0;
 const PAUSA=120000; // depois de usar o controle, espera 2 min e volta para as próximas
-const TVA=['feita','venda','nao_veio','desqualificado','remarcar'];
+const TVA=['feita','venda','nao_veio','desqualificado','remarcar','closer'];
 const suave=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}catch(_){return 'auto'}};
 const posY=()=>window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;
 function rolaPara(y){try{window.scrollTo({top:y,behavior:suave()})}catch(_){try{window.scrollTo(0,y)}catch(__){}}}
@@ -531,6 +541,7 @@ function marcaSel(rolar){
 }
 async function acaoTV(id,a){
   const r=reunioes.find(x=>x.id===id);if(!r)return;let d,msg;
+  if(a==='closer'){abrePick(r);return}
   if(a==='feita'){d=r.status==='realizada'?{status:'agendada',resultado:''}:{status:'realizada'};msg=r.status==='realizada'?'Desmarcada':'Marcada como feita'}
   else if(a==='venda'){d=r.resultado==='venda'?{resultado:''}:{status:'realizada',resultado:'venda'};msg=r.resultado==='venda'?'Venda desmarcada':'Venda registrada'}
   else if(a==='desqualificado'){d=r.status==='desqualificado'?{status:'agendada'}:{status:'desqualificado',resultado:''};msg=r.status==='desqualificado'?'Desmarcada':'Marcada: desqualificado em call'}
@@ -538,8 +549,34 @@ async function acaoTV(id,a){
   else if(a==='remarcar'){d=r.status==='remarcada'?{status:'agendada'}:{status:'remarcada',resultado:'',remarcacoes:(Number(r.remarcacoes)||0)+1};msg=r.status==='remarcada'?'Desmarcada':'Marcada como remarcada'}
   if(d&&await salvar(id,d))toast(r.cliente+': '+msg);
 }
+// ---------- seletor de closer pelo controle ----------
+const CLOSERS_BASE=['André','Igor','Natã','Talia','Ramon'];
+let pick=null;
+function listaClosers(){const set=new Set(CLOSERS_BASE);reunioes.forEach(r=>{if(r.closer)set.add(r.closer)});return [...set].sort((a,b)=>a.localeCompare(b,'pt')).concat(['Sem closer'])}
+function abrePick(r){
+  const nomes=listaClosers();let i=nomes.indexOf(r.closer||'Sem closer');if(i<0)i=0;
+  pick={id:r.id,nomes:nomes,i:i};
+  const el=$('#pick');el.querySelector('.pt').textContent='Closer de '+r.cliente+' ('+r.hora+')';
+  el.querySelector('.pl').innerHTML=nomes.map((n,k)=>`<button type="button" data-pk="${k}">${esc(n)}</button>`).join('');
+  el.hidden=false;pintaPick();manualAte=Date.now()+PAUSA;
+}
+function pintaPick(){if(!pick)return;$('#pick').querySelectorAll('[data-pk]').forEach((b,k)=>b.classList.toggle('on',k===pick.i))}
+function fechaPick(){pick=null;$('#pick').hidden=true}
+async function escolhePick(k){
+  if(!pick)return;const nome=pick.nomes[k],id=pick.id;fechaPick();
+  const r=reunioes.find(x=>x.id===id);const novo=nome==='Sem closer'?'':nome;
+  if(r&&(r.closer||'')!==novo&&await salvar(id,{closer:novo}))toast(r.cliente+': '+(novo?'closer '+novo:'sem closer'));
+}
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b){escolhePick(Number(b.dataset.pk));return}if(e.target.closest('[data-pkx]')||e.target===e.currentTarget)fechaPick()});
 // controle remoto
 document.addEventListener('keydown',e=>{
+  if(pick){const k=e.key,c=e.keyCode||e.which,n=pick.nomes.length;let ok=true;
+    if(k==='ArrowDown'||k==='Down'||k==='ArrowRight'||k==='Right'||c===40||c===39){pick.i=(pick.i+1)%n;pintaPick()}
+    else if(k==='ArrowUp'||k==='Up'||k==='ArrowLeft'||k==='Left'||c===38||c===37){pick.i=(pick.i+n-1)%n;pintaPick()}
+    else if(k==='Enter'||c===13){escolhePick(pick.i)}
+    else if(k==='Escape'||k==='Backspace'||c===461||c===10009||c===8||c===27){fechaPick()}
+    else ok=false;
+    if(ok){e.preventDefault();e.stopPropagation();manualAte=Date.now()+PAUSA}return}
   if(!tvOn()||document.querySelector('dialog[open]'))return;
   const k=e.key,c=e.keyCode||e.which,passo=Math.round(innerHeight*0.6);
   try{const t=document.getElementById('dtecla');if(t)t.textContent=' · tecla: '+(k||'?')+' ('+c+')'}catch(_){}
