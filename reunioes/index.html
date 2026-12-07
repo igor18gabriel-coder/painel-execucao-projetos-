@@ -267,12 +267,12 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
 <datalist id="ents"><option value="30min"><option value="45min"><option value="1h"><option value="1h30"><option value="2h"></datalist>
 <div class="toast" id="toast" role="status"></div>
 <button class="sair" id="sair">Sair do modo TV</button>
-<div class="dica">Controle: ▲▼ escolhe a reunião · ◀▶ escolhe a ação · OK marca (OK de novo desfaz)<span id="dsom"> · Som dos leads: aperte OK uma vez para ativar</span></div>
+<div class="dica">Controle: ▲▼ escolhe a reunião · ◀▶ escolhe a ação · OK marca (OK de novo desfaz)<span id="dsom"> · Som dos leads: aperte OK uma vez para ativar</span><span id="dtecla"></span></div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const SEG_PAD=[{c:'P',n:'Pizzaria'},{c:'H',n:'Hamburgueria'},{c:'J',n:'Japonês'},{c:'C',n:'Chinês'},{c:'M',n:'Marmitaria'},{c:'S',n:'Salgados'},{c:'D',n:'Doceria'}];
@@ -452,7 +452,7 @@ function abrir(id){
   editId=id;const r=reunioes.find(x=>x.id===id)||{data:dia,hora:'',seg:[],status:'agendada',resultado:''};
   $('#dlgT').textContent=id?'Editar reunião':'Nova reunião';
   $('#f_cliente').value=r.cliente||'';$('#f_data').value=r.data||dia;$('#f_hora').value=r.hora||'';
-  $('#f_fat').value=r.fat??'';$('#f_ent').value=r.entrega||'';$('#f_socio').value=r.socio?'sim':'nao';$('#f_socioNome').value=r.socio_nome||'';
+  $('#f_fat').value=r.fat==null?'':r.fat;$('#f_ent').value=r.entrega||'';$('#f_socio').value=r.socio?'sim':'nao';$('#f_socioNome').value=r.socio_nome||'';
   $('#f_closer').value=r.closer||'';$('#f_status').value=r.status||'agendada';$('#f_res').value=r.resultado||'';$('#f_obs').value=r.obs||'';
   segSel=(r.seg||[]).slice();pintaSeg();$('#bdel').style.visibility=id?'visible':'hidden';
   $('#dlg').showModal();$('#f_cliente').focus();
@@ -520,10 +520,14 @@ setInterval(()=>{if(leads.dia===dia)carregarLeads()},10000);
 let manualAte=0;
 const PAUSA=120000; // depois de usar o controle, espera 2 min e volta para as próximas
 const TVA=['feita','venda','nao_veio','desqualificado','remarcar'];
-const suave=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const suave=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}catch(_){return 'auto'}};
+const posY=()=>window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;
+function rolaPara(y){try{window.scrollTo({top:y,behavior:suave()})}catch(_){try{window.scrollTo(0,y)}catch(__){}}}
+function rolaPor(dy){try{window.scrollBy({top:dy,behavior:suave()})}catch(_){try{window.scrollBy(0,dy)}catch(__){}}}
+function mostra(el){try{el.scrollIntoView({block:'center',behavior:suave()})}catch(_){try{el.scrollIntoView(true);rolaPor(-Math.round(innerHeight/3))}catch(__){}}}
 function marcaSel(rolar){
   document.querySelectorAll('#lista .row[data-id]').forEach(el=>{const on=tvOn()&&el.dataset.id===selId;el.classList.toggle('sel',on);el.querySelectorAll('.tvacts button').forEach((b,i)=>b.classList.toggle('on',on&&i===selBtn))});
-  if(rolar){const el=document.querySelector('#lista .row.sel');if(el)el.scrollIntoView({block:'center',behavior:suave()})}
+  if(rolar){const el=document.querySelector('#lista .row.sel');if(el)mostra(el)}
 }
 async function acaoTV(id,a){
   const r=reunioes.find(x=>x.id===id);if(!r)return;let d,msg;
@@ -537,23 +541,24 @@ async function acaoTV(id,a){
 // controle remoto
 document.addEventListener('keydown',e=>{
   if(!tvOn()||document.querySelector('dialog[open]'))return;
-  const k=e.key,c=e.keyCode,passo=Math.round(innerHeight*0.6);
+  const k=e.key,c=e.keyCode||e.which,passo=Math.round(innerHeight*0.6);
+  try{const t=document.getElementById('dtecla');if(t)t.textContent=' · tecla: '+(k||'?')+' ('+c+')'}catch(_){}
   const ids=[...document.querySelectorAll('#lista .row[data-id]')].map(x=>x.dataset.id);
   let ok=true;
-  if(k==='ArrowDown'||k==='ArrowUp'||c===40||c===38){
-    const sobe=k==='ArrowUp'||c===38;
-    if(!ids.length){window.scrollBy({top:sobe?-passo:passo,behavior:suave()})}
+  if(k==='ArrowDown'||k==='ArrowUp'||k==='Down'||k==='Up'||c===40||c===38){
+    const sobe=k==='ArrowUp'||k==='Up'||c===38;
+    if(!ids.length){rolaPor(sobe?-passo:passo)}
     else{let i=ids.indexOf(selId);
       if(i<0)i=sobe?ids.length-1:Math.max(0,ids.indexOf(proxId));
-      else if(sobe){if(i===0){window.scrollTo({top:0,behavior:suave()})}i=Math.max(0,i-1)}
-      else{if(i===ids.length-1)window.scrollBy({top:passo,behavior:suave()});i=Math.min(ids.length-1,i+1)}
+      else if(sobe){if(i===0){rolaPara(0)}i=Math.max(0,i-1)}
+      else{if(i===ids.length-1)rolaPor(passo);i=Math.min(ids.length-1,i+1)}
       selId=ids[i];marcaSel(true)}
   }
-  else if((k==='ArrowLeft'||c===37)&&selId){selBtn=(selBtn+TVA.length-1)%TVA.length;marcaSel(false)}
-  else if((k==='ArrowRight'||c===39)&&selId){selBtn=(selBtn+1)%TVA.length;marcaSel(false)}
+  else if((k==='ArrowLeft'||k==='Left'||c===37)&&selId){selBtn=(selBtn+TVA.length-1)%TVA.length;marcaSel(false)}
+  else if((k==='ArrowRight'||k==='Right'||c===39)&&selId){selBtn=(selBtn+1)%TVA.length;marcaSel(false)}
   else if((k==='Enter'||c===13)&&selId){acaoTV(selId,TVA[selBtn])}
-  else if(k==='PageDown'||k==='ChannelDown'||c===34||c===428){window.scrollBy({top:passo,behavior:suave()})}
-  else if(k==='PageUp'||k==='ChannelUp'||c===33||c===427){window.scrollBy({top:-passo,behavior:suave()})}
+  else if(k==='PageDown'||k==='ChannelDown'||c===34||c===428){rolaPor(passo)}
+  else if(k==='PageUp'||k==='ChannelUp'||c===33||c===427){rolaPor(-passo)}
   else if(selId&&(k==='Escape'||c===461||c===10009)){selId='';marcaSel(false)}
   else ok=false;
   if(ok){e.preventDefault();manualAte=Date.now()+PAUSA}
@@ -564,11 +569,11 @@ $('#lista').addEventListener('click',e=>{if(!tvOn()||e.target.closest('button'))
 function focoProximas(){
   if(!tvOn()||Date.now()<manualAte||document.querySelector('dialog[open]'))return;
   const el=document.scrollingElement||document.documentElement,max=el.scrollHeight-innerHeight;
-  if(max<20){if(scrollY>0)window.scrollTo({top:0});return}
+  if(max<20){if(posY()>0)rolaPara(0);return}
   const alvo=document.querySelector('#lista .row.prox')||document.querySelector('#lista .row.agendada');
   let y=max;
-  if(alvo){const h=(document.querySelector('.hdr')||{offsetHeight:0}).offsetHeight;y=Math.min(max,Math.max(0,alvo.getBoundingClientRect().top+scrollY-h-12))}
-  if(Math.abs(scrollY-y)>4){autoAte=Date.now()+1500;window.scrollTo({top:y,behavior:suave()})}
+  if(alvo){const h=(document.querySelector('.hdr')||{offsetHeight:0}).offsetHeight;y=Math.min(max,Math.max(0,alvo.getBoundingClientRect().top+posY()-h-12))}
+  if(Math.abs(posY()-y)>4){autoAte=Date.now()+1500;rolaPara(y)}
 }
 // qualquer rolagem feita por alguém (roda, arrastar, setinha do controle) pausa o reposicionamento
 let autoAte=0;
