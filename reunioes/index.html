@@ -523,8 +523,9 @@ function leadCard(){
   const tx=u?'último às '+pad(u.getHours())+':'+pad(u.getMinutes()):(leads.total===0?'nenhum ainda':'');
   const n=leads.dia===dia&&leads.total!=null?leads.total:'—',agora=Date.now();
   const ok=leads.dia===dia&&leads.nao!=null,na=ok?leads.nao:'—',rc=ok?leads.rec:0;
+  const pn=ok&&leads.total?Math.round(leads.nao/leads.total*100)+'% · ':'';
   return `<div class="kpi lead${agora<pulsarAte?' pulse':''}${agora<novoAte?' novo':''}"><small>${esc(tx)}</small><b>${esc(n)}</b><span>${hoje?'leads hoje':'leads no dia'}</span></div>`+
-    `<div class="kpi naoat"><small>${esc(rc+(rc===1?' recuperado':' recuperados'))}</small><b>${esc(na)}</b><span>não atenderam</span></div>`;
+    `<div class="kpi naoat"><small>${esc(pn+rc+(rc===1?' recuperado':' recuperados'))}</small><b>${esc(na)}</b><span>${hoje?'não atenderam (leads de hoje)':'não atenderam (leads do dia)'}</span></div>`;
 }
 function bipe(){
   if(!audioCtx)return;
@@ -798,8 +799,8 @@ function renderDash(){
   $('#d_aviso').textContent='Período '+dIni.split('-').reverse().join('/')+' a '+dFim.split('-').reverse().join('/')+filtroTxt+' · '+o.agenda+' reuniões no período.';
   const tiles=[
     ['Leads (Clint)',dCloser||dSdr?'—':String(leads),dCloser||dSdr?'sem filtro por closer/SDR':(leads?Math.round(o.agenda/leads*100)+' reuniões a cada 100 leads':'')],
-    ['Não atenderam',semF?'—':String(naoAt),semF?'sem filtro por closer/SDR':(leadsU?pct(naoAtL,leadsU)+' dos leads do período ('+naoAtL+' de '+leadsU+') · pessoas únicas':'pessoas em Tentativa 2 / Sem resposta'),naoAt&&!semF?'alerta':''],
-    ['Recuperados',semF?'—':String(recup),semF?'sem filtro por closer/SDR':(naoAt?pct(recup,naoAt)+' dos que não atenderam · etapa Recuperação':'etapa Recuperação'),recup&&!semF?'hi':''],
+    ['Não atenderam',semF?'—':String(naoAt),semF?'sem filtro por closer/SDR':(leadsU?pct(naoAtL,leadsU)+' dos '+leadsU+' leads que chegaram no período':'leads que passaram por Tentativa 2 / Sem resposta'),naoAt&&!semF?'alerta':''],
+    ['Recuperados',semF?'—':String(recup),semF?'sem filtro por closer/SDR':(naoAt?pct(recup,naoAt)+' dos que não atenderam · etapa Recuperação':'leads do período na etapa Recuperação'),recup&&!semF?'hi':''],
     ['Reuniões marcadas',String(o.agenda),diasCom.length?'média de '+(o.agenda/diasCom.length).toFixed(1).replace('.',',')+' por dia':''],
     ['Comparecimento',pct(o.comp,o.base),o.comp+' de '+o.base+' com resultado'],
     ['Realizadas',String(o.real),o.realizada+' sem venda ou pendentes'],
