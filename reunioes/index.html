@@ -47,13 +47,14 @@ h1{font:800 clamp(22px,2.6vw,34px)/1.05 "Roboto Condensed",sans-serif;margin:0;t
 .dnav button,.dnav input{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#032d82;color:#fff;padding:0 12px}
 .dnav input{font-size:16px;color-scheme:dark}
 .dnav .hoje{background:var(--gold);border-color:var(--gold);color:var(--goldtx);font-weight:700}
-.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
+.kpis{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
 .kpi{background:var(--card);border-radius:6px;padding:14px 10px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;text-align:center;gap:6px}
 .kpi b{display:block;font:800 clamp(28px,3.4vw,54px)/1 "Roboto Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kpi span{font-size:clamp(12px,1.2vw,18px);text-transform:uppercase;letter-spacing:.02em}
 .kpi.g{background:var(--hi)}
 .kpi.lead{border:2px solid rgba(245,196,0,.45)}
-.kpi.lead small{font-size:clamp(11px,1vw,15px);color:var(--mut)}
+.kpi.lead small,.kpi.naoat small{font-size:clamp(11px,1vw,15px);color:var(--mut)}
+.kpi.naoat{border:2px solid rgba(255,107,107,.45)}
 .kpi.lead.novo b{color:var(--gold)}
 .kpi.lead.pulse{animation:pulsa 1s ease-in-out 12}
 @keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(245,196,0,0);background:var(--card)}50%{box-shadow:0 0 0 10px rgba(245,196,0,.55);background:#6b5800}}
@@ -194,7 +195,7 @@ body.tv .top{padding:1.4vh 2vw 1.2vh}
 body.tv .hd{margin:.37vh 0 .92vh;align-items:center}
 body.tv h1{font-size:2.8vh}
 body.tv .kpis{gap:.8vw}body.tv .kpi{padding:1vh .8vw;gap:.5vh}
-body.tv .kpi.lead small{font-size:1.5vh}body.tv .kpi b{font-size:4.4vh}body.tv .kpi span{font-size:1.75vh}
+body.tv .kpi.lead small,body.tv .kpi.naoat small{font-size:1.5vh}body.tv .kpi b{font-size:4.4vh}body.tv .kpi span{font-size:1.75vh}
 body.tv .band{padding:1.1vh 2vw 5.52vh}
 body.tv .list{display:block;column-gap:1vw}
 @media(min-width:1100px){body.tv .list{columns:2}}
@@ -516,12 +517,15 @@ async function carregar(){
   finally{carregando=false}
 }
 // ---------- leads do Clint (só totais) ----------
-let leads={dia:'',total:null,ultimo:null},pulsarAte=0,novoAte=0,audioCtx=null;
+let leads={dia:'',total:null,ultimo:null,nao:null,rec:null},pulsarAte=0,novoAte=0,audioCtx=null;
 function leadCard(){
   const hoje=dia===iso(new Date()),u=leads.dia===dia&&leads.ultimo?new Date(leads.ultimo):null;
   const tx=u?'último às '+pad(u.getHours())+':'+pad(u.getMinutes()):(leads.total===0?'nenhum ainda':'');
   const n=leads.dia===dia&&leads.total!=null?leads.total:'—',agora=Date.now();
-  return `<div class="kpi lead${agora<pulsarAte?' pulse':''}${agora<novoAte?' novo':''}"><small>${esc(tx)}</small><b>${esc(n)}</b><span>${hoje?'leads hoje':'leads no dia'}</span></div>`;
+  const ok=leads.dia===dia&&leads.nao!=null,na=ok?leads.nao:'—',rc=ok?leads.rec:0;
+  const pn=ok&&leads.total?Math.round(leads.nao/leads.total*100)+'% · ':'';
+  return `<div class="kpi lead${agora<pulsarAte?' pulse':''}${agora<novoAte?' novo':''}"><small>${esc(tx)}</small><b>${esc(n)}</b><span>${hoje?'leads hoje':'leads no dia'}</span></div>`+
+    `<div class="kpi naoat"><small>${esc(pn+rc+(rc===1?' recuperado':' recuperados'))}</small><b>${esc(na)}</b><span>não atenderam</span></div>`;
 }
 function bipe(){
   if(!audioCtx)return;
@@ -542,7 +546,7 @@ async function carregarLeads(){
   try{const r=await api('rpc/reu_leads_resumo',{p_dia:d});const t=Number(r&&r.total)||0;
     if(d===iso(new Date())&&leads.dia===d&&leads.total!=null&&t>leads.total){
       pulsarAte=Date.now()+12000;novoAte=Date.now()+5*60000;bipe();toast(t-leads.total>1?(t-leads.total)+' novos leads chegaram':'Novo lead chegou');setTimeout(render,12100);setTimeout(render,5*60000+100)}
-    leads={dia:d,total:t,ultimo:r&&r.ultimo_em||null};render();
+    leads={dia:d,total:t,ultimo:r&&r.ultimo_em||null,nao:Number(r&&r.nao_atenderam)||0,rec:Number(r&&r.recuperados)||0};render();
   }catch(_){}finally{buscandoLeads=false}
 }
 async function carregarSegs(){try{const mc=await api('reu_config?select=valor&chave=eq.meta_dia');const mv=Number(mc&&mc[0]&&mc[0].valor);if(mv>0){metaDia=mv;render()}}catch(_){}
@@ -785,7 +789,7 @@ function renderDash(){
   const fillSel=(el,arr,val,todos)=>{el.innerHTML=`<option value="">${todos}</option>`+arr.map(x=>`<option value="${esc(x)}"${x===val?' selected':''}>${esc(x)}</option>`).join('')};
   fillSel($('#d_closer'),cls,dCloser,'Todos os closers');fillSel($('#d_sdr'),sds,dSdr,'Todos os SDRs');
   document.querySelectorAll('#d_presets [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===dPreset));
-  const arr=filtrados(),o=est(arr),leads=dLeads.reduce((s,x)=>s+(Number(x.total)||0),0);
+  const arr=filtrados(),o=est(arr),leads=dLeads.reduce((s,x)=>s+(Number(x.total)||0),0),naoAt=dLeads.reduce((s,x)=>s+(Number(x.nao_atenderam)||0),0),recup=dLeads.reduce((s,x)=>s+(Number(x.recuperados)||0),0),semF=dCloser||dSdr;
   const dias=[];for(let d=dIni;d<=dFim&&dias.length<400;d=addDias(d,1))dias.push(d);
   const porDia={};arr.forEach(r=>{(porDia[r.data]=porDia[r.data]||[]).push(r)});
   const diasCom=dias.filter(d=>porDia[d]&&porDia[d].length);
@@ -794,6 +798,8 @@ function renderDash(){
   $('#d_aviso').textContent='Período '+dIni.split('-').reverse().join('/')+' a '+dFim.split('-').reverse().join('/')+filtroTxt+' · '+o.agenda+' reuniões no período.';
   const tiles=[
     ['Leads (Clint)',dCloser||dSdr?'—':String(leads),dCloser||dSdr?'sem filtro por closer/SDR':(leads?Math.round(o.agenda/leads*100)+' reuniões a cada 100 leads':'')],
+    ['Não atenderam',semF?'—':String(naoAt),semF?'sem filtro por closer/SDR':(leads?pct(naoAt,leads)+' dos leads (Tentativa 2 / Sem resposta)':'Tentativa 2 / Sem resposta'),naoAt&&!semF?'alerta':''],
+    ['Recuperados',semF?'—':String(recup),semF?'sem filtro por closer/SDR':(naoAt?pct(recup,naoAt)+' dos que não atenderam':'leads que voltaram a responder'),recup&&!semF?'hi':''],
     ['Reuniões marcadas',String(o.agenda),diasCom.length?'média de '+(o.agenda/diasCom.length).toFixed(1).replace('.',',')+' por dia':''],
     ['Comparecimento',pct(o.comp,o.base),o.comp+' de '+o.base+' com resultado'],
     ['Realizadas',String(o.real),o.realizada+' sem venda ou pendentes'],
