@@ -301,7 +301,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
       <div class="dcard"><h3>Por segmento</h3><div id="d_seg_t"></div></div>
       <div class="dcard"><h3>Por faturamento do cliente</h3><div id="d_fat_t"></div></div>
     </div>
-    <p class="note">Como contamos: <b>no-show</b> = (não compareceram + remarcaram sem call) ÷ base · <b>comparecimento</b> = (realizadas + desqualificadas) ÷ base · <b>base</b> = realizadas + desqualificadas + não compareceram + remarcaram sem call · <b>remarcadas em call</b> ficam fora do no-show, do comparecimento e da conversão · <b>conversão</b> = vendas ÷ realizadas · <b>conversão total</b> = vendas ÷ reuniões marcadas que não foram remarcadas. Uma reunião remarcada aparece no dia original e de novo no dia novo.</p>
+    <p class="note">Como contamos: <b>no-show</b> = (não compareceram + remarcaram sem call) ÷ base · <b>comparecimento</b> = realizadas ÷ base · <b>base</b> = realizadas + não compareceram + remarcaram sem call · <b>desqualificadas</b> e <b>remarcadas em call</b> ficam fora do no-show, do comparecimento e da conversão · <b>conversão</b> = vendas ÷ realizadas · <b>conversão total</b> = vendas ÷ reuniões marcadas que não foram remarcadas. Uma reunião remarcada aparece no dia original e de novo no dia novo.</p>
   </section>
   <section id="sdrsec" class="sdrsec" aria-label="Lançar reunião">
     <div class="sdrgrid">
@@ -763,7 +763,7 @@ function presetRange(p){const h=iso(new Date()),t=new Date();
 function cat(r){if(r.status==='realizada')return r.resultado==='venda'?'venda':'realizada';if(r.status==='desqualificado'||r.status==='nao_veio'||r.status==='remarcada'||r.status==='remarcada_call')return r.status;return 'aberta'}
 function est(arr){const o={agenda:arr.length,venda:0,realizada:0,desqualificado:0,nao_veio:0,remarcada:0,remarcada_call:0,aberta:0,semres:0};
   const h=iso(new Date());arr.forEach(r=>{o[cat(r)]++;if((r.status==='realizada'&&!r.resultado)||(r.status==='agendada'&&r.data<h))o.semres++});
-  o.real=o.venda+o.realizada;o.comp=o.real+o.desqualificado;o.noshow=o.nao_veio+o.remarcada;o.base=o.comp+o.noshow;o.efet=o.agenda-o.remarcada-o.remarcada_call;return o}
+  o.real=o.venda+o.realizada;o.comp=o.real;o.noshow=o.nao_veio+o.remarcada;o.base=o.real+o.noshow;o.efet=o.agenda-o.remarcada-o.remarcada_call;return o}
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 const pctN=(a,b)=>b?a/b:0;
 async function carregaDash(){
@@ -801,7 +801,7 @@ function renderDash(){
     ['Conversão',pct(o.venda,o.real),'vendas ÷ realizadas','hi'],
     ['No-show',pct(o.noshow,o.base),o.nao_veio+' não vieram + '+o.remarcada+' remarcaram sem call'],
     ['Remarcadas em call',String(o.remarcada_call),'fora do no-show e da conversão'],
-    ['Desqualificados',String(o.desqualificado),pct(o.desqualificado,o.comp)+' de quem compareceu'],
+    ['Desqualificados',String(o.desqualificado),pct(o.desqualificado,o.real+o.desqualificado)+' das calls · fora do no-show'],
     ['Meta diária ('+metaDia+')',diasCom.length?diasMeta+' de '+diasCom.length:'—','dias com a meta batida'],
     ['Sem resultado',String(o.semres),o.semres?'reuniões passadas para marcar':'tudo marcado',o.semres?'alerta':'']];
   $('#d_kpis').innerHTML=tiles.map(t=>`<div class="dk${t[3]?' '+t[3]:''}"><span>${esc(t[0])}</span><b>${esc(t[1])}</b><small>${esc(t[2])}</small></div>`).join('');
