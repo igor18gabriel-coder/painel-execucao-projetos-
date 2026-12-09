@@ -523,9 +523,8 @@ function leadCard(){
   const tx=u?'último às '+pad(u.getHours())+':'+pad(u.getMinutes()):(leads.total===0?'nenhum ainda':'');
   const n=leads.dia===dia&&leads.total!=null?leads.total:'—',agora=Date.now();
   const ok=leads.dia===dia&&leads.nao!=null,na=ok?leads.nao:'—',rc=ok?leads.rec:0;
-  const pn=ok&&leads.total?Math.round(leads.nao/leads.total*100)+'% · ':'';
   return `<div class="kpi lead${agora<pulsarAte?' pulse':''}${agora<novoAte?' novo':''}"><small>${esc(tx)}</small><b>${esc(n)}</b><span>${hoje?'leads hoje':'leads no dia'}</span></div>`+
-    `<div class="kpi naoat"><small>${esc(pn+rc+(rc===1?' recuperado':' recuperados'))}</small><b>${esc(na)}</b><span>não atenderam</span></div>`;
+    `<div class="kpi naoat"><small>${esc(rc+(rc===1?' recuperado':' recuperados'))}</small><b>${esc(na)}</b><span>não atenderam</span></div>`;
 }
 function bipe(){
   if(!audioCtx)return;
@@ -756,7 +755,7 @@ $('#sfrm').addEventListener('submit',async e=>{
 });
 // ---------- aba Resultados (dashboard) ----------
 const DCOR=[['venda','Venda','#2fbf6a'],['realizada','Realizada sem venda','#d7e3ff'],['desqualificado','Desqualificado','#b48cff'],['nao_veio','Não compareceu','#ff6b6b'],['remarcada','Remarcou sem call','#e8a317'],['remarcada_call','Remarcou em call','#7cc4ff'],['aberta','Sem marcação','transparent']];
-let dIni='',dFim='',dPreset='mes',dData=[],dLeads=[],dCloser='',dSdr='',dCarregando=false;
+let dIni='',dFim='',dPreset='mes',dData=[],dLeads=[],dEtapas=null,dCloser='',dSdr='',dCarregando=false;
 function addDias(s,n){const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))}
 function presetRange(p){const h=iso(new Date()),t=new Date();
   if(p==='hoje')return[h,h];if(p==='ontem'){const o=addDias(h,-1);return[o,o]}
@@ -777,6 +776,7 @@ async function carregaDash(){
     const r=await api('reu_reunioes?select=id,cliente,data,hora,seg,fat,closer,sdr,status,resultado&data=gte.'+a+'&data=lte.'+b+'&order=data,hora&limit=5000');
     dData=Array.isArray(r)?r.map(x=>({...x,seg:Array.isArray(x.seg)?x.seg:[],fat:x.fat==null?null:Number(x.fat)})):[];
     try{const l=await api('rpc/reu_leads_periodo',{p_ini:a,p_fim:b});dLeads=Array.isArray(l)?l:[]}catch(_){dLeads=[]}
+    try{dEtapas=await api('rpc/reu_etapas_periodo',{p_ini:a,p_fim:b})}catch(_){dEtapas=null}
     renderDash();
   }catch(e){$('#d_aviso').textContent='Não foi possível carregar os dados agora. Tente de novo em instantes.'}
   finally{dCarregando=false;$('#dashsec').classList.remove('carregando')}
@@ -789,7 +789,7 @@ function renderDash(){
   const fillSel=(el,arr,val,todos)=>{el.innerHTML=`<option value="">${todos}</option>`+arr.map(x=>`<option value="${esc(x)}"${x===val?' selected':''}>${esc(x)}</option>`).join('')};
   fillSel($('#d_closer'),cls,dCloser,'Todos os closers');fillSel($('#d_sdr'),sds,dSdr,'Todos os SDRs');
   document.querySelectorAll('#d_presets [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===dPreset));
-  const arr=filtrados(),o=est(arr),leads=dLeads.reduce((s,x)=>s+(Number(x.total)||0),0),naoAt=dLeads.reduce((s,x)=>s+(Number(x.nao_atenderam)||0),0),recup=dLeads.reduce((s,x)=>s+(Number(x.recuperados)||0),0),semF=dCloser||dSdr;
+  const arr=filtrados(),o=est(arr),leads=dLeads.reduce((s,x)=>s+(Number(x.total)||0),0),et=dEtapas||{},naoAt=Number(et.nao_atenderam)||0,naoAtL=Number(et.leads_nao_atenderam)||0,leadsU=Number(et.leads)||0,recup=Number(et.recuperados)||0,semF=dCloser||dSdr;
   const dias=[];for(let d=dIni;d<=dFim&&dias.length<400;d=addDias(d,1))dias.push(d);
   const porDia={};arr.forEach(r=>{(porDia[r.data]=porDia[r.data]||[]).push(r)});
   const diasCom=dias.filter(d=>porDia[d]&&porDia[d].length);
@@ -798,8 +798,8 @@ function renderDash(){
   $('#d_aviso').textContent='Período '+dIni.split('-').reverse().join('/')+' a '+dFim.split('-').reverse().join('/')+filtroTxt+' · '+o.agenda+' reuniões no período.';
   const tiles=[
     ['Leads (Clint)',dCloser||dSdr?'—':String(leads),dCloser||dSdr?'sem filtro por closer/SDR':(leads?Math.round(o.agenda/leads*100)+' reuniões a cada 100 leads':'')],
-    ['Não atenderam',semF?'—':String(naoAt),semF?'sem filtro por closer/SDR':(leads?pct(naoAt,leads)+' dos leads (Tentativa 2 / Sem resposta)':'Tentativa 2 / Sem resposta'),naoAt&&!semF?'alerta':''],
-    ['Recuperados',semF?'—':String(recup),semF?'sem filtro por closer/SDR':(naoAt?pct(recup,naoAt)+' dos que não atenderam':'leads que voltaram a responder'),recup&&!semF?'hi':''],
+    ['Não atenderam',semF?'—':String(naoAt),semF?'sem filtro por closer/SDR':(leadsU?pct(naoAtL,leadsU)+' dos leads do período ('+naoAtL+' de '+leadsU+') · pessoas únicas':'pessoas em Tentativa 2 / Sem resposta'),naoAt&&!semF?'alerta':''],
+    ['Recuperados',semF?'—':String(recup),semF?'sem filtro por closer/SDR':(naoAt?pct(recup,naoAt)+' dos que não atenderam · etapa Recuperação':'etapa Recuperação'),recup&&!semF?'hi':''],
     ['Reuniões marcadas',String(o.agenda),diasCom.length?'média de '+(o.agenda/diasCom.length).toFixed(1).replace('.',',')+' por dia':''],
     ['Comparecimento',pct(o.comp,o.base),o.comp+' de '+o.base+' com resultado'],
     ['Realizadas',String(o.real),o.realizada+' sem venda ou pendentes'],
