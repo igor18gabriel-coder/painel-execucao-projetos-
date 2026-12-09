@@ -119,6 +119,46 @@ textarea{min-height:64px;resize:vertical}
 .abas a{color:var(--mut);text-decoration:none;font-weight:700;font-size:16px;padding:10px 14px;border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px;display:inline-flex;align-items:center}
 .abas a[aria-current=page]{color:var(--ink);border-bottom-color:var(--gold)}
 .sdrsec{display:none}
+.dashsec{display:none}
+body.dash .dashsec{display:block}
+body.dash .bar,body.dash #aviso,body.dash #lista,body.dash .kpis,body.dash .hd{display:none}
+body.tv .dashsec{display:none!important}
+.dashsec.carregando .dkpis,.dashsec.carregando .dcard{opacity:.55;transition:opacity .2s}
+.fbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:8px}
+.frange{display:flex;flex-wrap:wrap;gap:8px}
+.frange label{font-size:13px}.frange input,.frange select{min-height:40px;font-size:15px;padding:6px 8px}
+.dkpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.dk{background:var(--card);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.dk span{font-size:13px;text-transform:uppercase;letter-spacing:.02em;color:var(--mut)}
+.dk b{font-size:clamp(26px,2.6vw,38px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk small{font-size:13px;color:var(--mut)}
+.dk.hi{background:var(--hi)}.dk.hi span,.dk.hi small{color:#e6eeff}
+.dk.alerta{outline:2px solid var(--rem)}
+.dcard{background:var(--card);border-radius:10px;padding:14px;margin-bottom:12px;overflow-x:auto}
+.dcard h3{margin:0 0 8px;font-size:16px;text-transform:uppercase;letter-spacing:.03em}
+.dhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.dleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.dleg span{display:inline-flex;align-items:center;gap:6px}
+.dleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.dleg i.ab{border:1.5px dashed rgba(255,255,255,.6)}
+.dleg i.mt{width:16px;height:0;border-top:2px dashed #f5c400;border-radius:0}
+.dfig{min-height:280px;position:relative}
+.dfig>svg{position:absolute;inset:0}
+.dtip{position:absolute;z-index:3;background:#00153f;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:8px 10px;font-size:13px;min-width:160px;pointer-events:none}
+.dtip b{display:block;margin-bottom:4px}
+.dtip div{display:flex;align-items:center;gap:6px}
+.dtip i{width:12px;height:2px;display:inline-block}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dgrid .dcard{margin:0}
+.dcard table{width:100%;border-collapse:collapse;font-size:14px}
+.dcard th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;text-transform:uppercase;padding:6px 6px;border-bottom:1px solid var(--line)}
+.dcard td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.dcard td.n,.dcard th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nm2{display:block;font-weight:600}
+.mini{display:block;height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin-top:4px;max-width:160px}
+.mini i{display:block;height:100%;background:var(--gold);border-radius:2px}
+.dcard details{margin-top:8px}.dcard summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px}
+@media(max-width:860px){.dgrid{grid-template-columns:1fr}}
 body.sdr .sdrsec{display:block}
 body.sdr .bar,body.sdr #aviso,body.sdr #lista{display:none}
 body.tv .abas,body.tv .sdrsec{display:none!important}
@@ -226,7 +266,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
 </div></div></header>
 
 <main class="band"><div class="wrap">
-  <nav class="abas" aria-label="Abas"><a href="#" id="aba-lista" aria-current="page">Reuniões</a><a href="#sdr" id="aba-sdr">Lançar reunião (SDR)</a></nav>
+  <nav class="abas" aria-label="Abas"><a href="#" id="aba-lista" aria-current="page">Reuniões</a><a href="#sdr" id="aba-sdr">Lançar reunião (SDR)</a><a href="#dash" id="aba-dash">Resultados</a></nav>
   <div class="bar">
     <div class="chips" id="fcloser" aria-label="Filtrar por closer"></div>
     <div class="acts">
@@ -237,6 +277,27 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
   </div>
   <p class="note" id="aviso">Carregando reuniões…</p>
   <div class="list" id="lista"></div>
+  <section id="dashsec" class="dashsec" aria-label="Resultados">
+    <div class="fbar">
+      <div class="chips" id="d_presets" role="group" aria-label="Período">
+        <button type="button" class="chip" data-p="hoje">Hoje</button><button type="button" class="chip" data-p="ontem">Ontem</button><button type="button" class="chip" data-p="7d">7 dias</button><button type="button" class="chip" data-p="30d">30 dias</button><button type="button" class="chip" data-p="mes">Este mês</button><button type="button" class="chip" data-p="mespass">Mês passado</button><button type="button" class="chip" data-p="tudo">Tudo</button>
+      </div>
+      <div class="frange"><label>De<input type="date" id="d_ini"></label><label>Até<input type="date" id="d_fim"></label>
+        <label>Closer<select id="d_closer"></select></label><label>SDR<select id="d_sdr"></select></label></div>
+    </div>
+    <p class="note" id="d_aviso">Carregando…</p>
+    <div class="dkpis" id="d_kpis"></div>
+    <div class="dcard"><div class="dhead"><h3>Reuniões por dia e resultado</h3><div class="dleg"><span><i class="" style="background:#2fbf6a"></i>Venda</span><span><i class="" style="background:#d7e3ff"></i>Realizada sem venda</span><span><i class="" style="background:#b48cff"></i>Desqualificado</span><span><i class="" style="background:#ff6b6b"></i>Não compareceu</span><span><i class="" style="background:#e8a317"></i>Remarcada</span><span><i class="ab" style="background:transparent"></i>Sem marcação</span><span><i class="mt"></i>Meta</span></div></div>
+      <div class="fig dfig" id="d_fig"></div>
+      <details><summary>Ver em tabela</summary><div id="d_tab"></div></details></div>
+    <div class="dgrid">
+      <div class="dcard"><h3>Por closer</h3><div id="d_closer_t"></div></div>
+      <div class="dcard"><h3>Por SDR</h3><div id="d_sdr_t"></div></div>
+      <div class="dcard"><h3>Por segmento</h3><div id="d_seg_t"></div></div>
+      <div class="dcard"><h3>Por faturamento do cliente</h3><div id="d_fat_t"></div></div>
+    </div>
+    <p class="note">Como contamos: <b>comparecimento</b> = (realizadas + desqualificadas) ÷ (essas + não compareceram) · <b>conversão</b> = vendas ÷ realizadas · <b>conversão total</b> = vendas ÷ reuniões marcadas que não foram remarcadas · <b>no-show</b> = não compareceram ÷ base do comparecimento. Uma reunião remarcada aparece no dia original como "remarcada" e de novo no dia novo.</p>
+  </section>
   <section id="sdrsec" class="sdrsec" aria-label="Lançar reunião">
     <div class="sdrgrid">
       <div class="sdrcol">
@@ -681,8 +742,112 @@ $('#sfrm').addEventListener('submit',async e=>{
     const dd=d.data.split('-').reverse().slice(0,2).join('/');
     limpaS();msg.className='note ok';msg.textContent='Reunião de '+d.cliente+' lançada para '+dd+' às '+d.hora+'. Pode colar a próxima.';toast('Reunião lançada')}
 });
-function aplicaAba(){const sdr=location.hash==='#sdr';document.body.classList.toggle('sdr',sdr);
-  $('#aba-sdr').setAttribute('aria-current',sdr?'page':'false');$('#aba-lista').setAttribute('aria-current',sdr?'false':'page');
+// ---------- aba Resultados (dashboard) ----------
+const DCOR=[['venda','Venda','#2fbf6a'],['realizada','Realizada sem venda','#d7e3ff'],['desqualificado','Desqualificado','#b48cff'],['nao_veio','Não compareceu','#ff6b6b'],['remarcada','Remarcada','#e8a317'],['aberta','Sem marcação','transparent']];
+let dIni='',dFim='',dPreset='mes',dData=[],dLeads=[],dCloser='',dSdr='',dCarregando=false;
+function addDias(s,n){const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))}
+function presetRange(p){const h=iso(new Date()),t=new Date();
+  if(p==='hoje')return[h,h];if(p==='ontem'){const o=addDias(h,-1);return[o,o]}
+  if(p==='7d')return[addDias(h,-6),h];if(p==='30d')return[addDias(h,-29),h];
+  if(p==='mes')return[iso(new Date(t.getFullYear(),t.getMonth(),1)),h];
+  if(p==='mespass')return[iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0))];
+  if(p==='tudo')return['2026-11-01',h];return[dIni||h,dFim||h]}
+function cat(r){if(r.status==='realizada')return r.resultado==='venda'?'venda':'realizada';if(r.status==='desqualificado'||r.status==='nao_veio'||r.status==='remarcada')return r.status;return 'aberta'}
+function est(arr){const o={agenda:arr.length,venda:0,realizada:0,desqualificado:0,nao_veio:0,remarcada:0,aberta:0,semres:0};
+  const h=iso(new Date());arr.forEach(r=>{o[cat(r)]++;if((r.status==='realizada'&&!r.resultado)||(r.status==='agendada'&&r.data<h))o.semres++});
+  o.real=o.venda+o.realizada;o.comp=o.real+o.desqualificado;o.base=o.comp+o.nao_veio;o.efet=o.agenda-o.remarcada;return o}
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const pctN=(a,b)=>b?a/b:0;
+async function carregaDash(){
+  if(dCarregando)return;dCarregando=true;$('#dashsec').classList.add('carregando');
+  const[a,b]=dPreset==='custom'?[dIni,dFim]:presetRange(dPreset);dIni=a;dFim=b;$('#d_ini').value=a;$('#d_fim').value=b;
+  try{
+    const r=await api('reu_reunioes?select=id,cliente,data,hora,seg,fat,closer,sdr,status,resultado&data=gte.'+a+'&data=lte.'+b+'&order=data,hora&limit=5000');
+    dData=Array.isArray(r)?r.map(x=>({...x,seg:Array.isArray(x.seg)?x.seg:[],fat:x.fat==null?null:Number(x.fat)})):[];
+    try{const l=await api('rpc/reu_leads_periodo',{p_ini:a,p_fim:b});dLeads=Array.isArray(l)?l:[]}catch(_){dLeads=[]}
+    renderDash();
+  }catch(e){$('#d_aviso').textContent='Não foi possível carregar os dados agora. Tente de novo em instantes.'}
+  finally{dCarregando=false;$('#dashsec').classList.remove('carregando')}
+}
+function filtrados(){return dData.filter(r=>(!dCloser||(r.closer||'Sem closer')===dCloser)&&(!dSdr||(r.sdr||'Sem SDR')===dSdr))}
+function renderDash(){
+  // filtros dependentes
+  const cls=[...new Set(dData.map(r=>r.closer||'Sem closer'))].sort((a,b)=>a.localeCompare(b,'pt'));
+  const sds=[...new Set(dData.map(r=>r.sdr||'Sem SDR'))].sort((a,b)=>a.localeCompare(b,'pt'));
+  const fillSel=(el,arr,val,todos)=>{el.innerHTML=`<option value="">${todos}</option>`+arr.map(x=>`<option value="${esc(x)}"${x===val?' selected':''}>${esc(x)}</option>`).join('')};
+  fillSel($('#d_closer'),cls,dCloser,'Todos os closers');fillSel($('#d_sdr'),sds,dSdr,'Todos os SDRs');
+  document.querySelectorAll('#d_presets [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===dPreset));
+  const arr=filtrados(),o=est(arr),leads=dLeads.reduce((s,x)=>s+(Number(x.total)||0),0);
+  const dias=[];for(let d=dIni;d<=dFim&&dias.length<400;d=addDias(d,1))dias.push(d);
+  const porDia={};arr.forEach(r=>{(porDia[r.data]=porDia[r.data]||[]).push(r)});
+  const diasCom=dias.filter(d=>porDia[d]&&porDia[d].length);
+  const diasMeta=diasCom.filter(d=>porDia[d].length>=metaDia).length;
+  const filtroTxt=(dCloser?' · closer '+dCloser:'')+(dSdr?' · SDR '+dSdr:'');
+  $('#d_aviso').textContent='Período '+dIni.split('-').reverse().join('/')+' a '+dFim.split('-').reverse().join('/')+filtroTxt+' · '+o.agenda+' reuniões no período.';
+  const tiles=[
+    ['Leads (Clint)',dCloser||dSdr?'—':String(leads),dCloser||dSdr?'sem filtro por closer/SDR':(leads?Math.round(o.agenda/leads*100)+' reuniões a cada 100 leads':'')],
+    ['Reuniões marcadas',String(o.agenda),diasCom.length?'média de '+(o.agenda/diasCom.length).toFixed(1).replace('.',',')+' por dia':''],
+    ['Comparecimento',pct(o.comp,o.base),o.comp+' de '+o.base+' com resultado'],
+    ['Realizadas',String(o.real),o.realizada+' sem venda ou pendentes'],
+    ['Vendas',String(o.venda),'conversão total '+pct(o.venda,o.efet)+' das marcadas','hi'],
+    ['Conversão',pct(o.venda,o.real),'vendas ÷ realizadas','hi'],
+    ['No-show',pct(o.nao_veio,o.base),o.nao_veio+' não compareceram'],
+    ['Remarcadas',String(o.remarcada),pct(o.remarcada,o.agenda)+' da agenda'],
+    ['Desqualificados',String(o.desqualificado),pct(o.desqualificado,o.comp)+' de quem compareceu'],
+    ['Meta diária ('+metaDia+')',diasCom.length?diasMeta+' de '+diasCom.length:'—','dias com a meta batida'],
+    ['Sem resultado',String(o.semres),o.semres?'reuniões passadas para marcar':'tudo marcado',o.semres?'alerta':'']];
+  $('#d_kpis').innerHTML=tiles.map(t=>`<div class="dk${t[3]?' '+t[3]:''}"><span>${esc(t[0])}</span><b>${esc(t[1])}</b><small>${esc(t[2])}</small></div>`).join('');
+  // gráfico por dia
+  dDias=dias.length>62?diasCom:dias;dPorDia=porDia;desenhaDias();
+  $('#d_tab').innerHTML='<div class="scroll"><table><thead><tr><th>Dia</th><th>Marcadas</th>'+DCOR.map(c=>`<th>${esc(c[1])}</th>`).join('')+'</tr></thead><tbody>'+
+    diasCom.map(d=>{const e=est(porDia[d]);return `<tr><td>${d.split('-').reverse().slice(0,2).join('/')}</td><td class="n">${e.agenda}</td>`+DCOR.map(c=>`<td class="n">${e[c[0]]}</td>`).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+  // quebras
+  const tabela=(el,grupos,titulo,ordem)=>{
+    const linhas=Object.entries(grupos).map(([k,v])=>[k,est(v)]).sort((a,b)=>ordem?ordem.indexOf(a[0])-ordem.indexOf(b[0]):b[1].agenda-a[1].agenda);
+    const max=Math.max(1,...linhas.map(l=>l[1].agenda));
+    $(el).innerHTML=`<table class="stack"><thead><tr><th>${esc(titulo)}</th><th>Marcadas</th><th>Realizadas</th><th>Vendas</th><th>Conversão</th><th>Comparec.</th></tr></thead><tbody>`+
+      (linhas.length?linhas.map(([k,e])=>`<tr><td><span class="nm2">${esc(k)}</span><span class="mini"><i style="width:${Math.round(e.agenda/max*100)}%"></i></span></td><td class="n">${e.agenda}</td><td class="n">${e.real}</td><td class="n">${e.venda}</td><td class="n"><b>${pct(e.venda,e.real)}</b></td><td class="n">${pct(e.comp,e.base)}</td></tr>`).join(''):'<tr><td colspan="6">Sem reuniões no período.</td></tr>')+'</tbody></table>'};
+  const por=(fn)=>{const g={};arr.forEach(r=>{[].concat(fn(r)).forEach(k=>{(g[k]=g[k]||[]).push(r)})});return g};
+  tabela('#d_closer_t',por(r=>r.closer||'Sem closer'),'Closer');
+  tabela('#d_sdr_t',por(r=>r.sdr||'Sem SDR'),'SDR');
+  tabela('#d_seg_t',por(r=>r.seg.length?r.seg.map(c=>segNome(c)):['Sem segmento']),'Segmento');
+  const faixa=f=>f==null||isNaN(f)?'Não informado':f<100?'Até R$ 99 mil':f<200?'R$ 100–199 mil':f<500?'R$ 200–499 mil':f<1000?'R$ 500–999 mil':'R$ 1 mi ou mais';
+  tabela('#d_fat_t',por(r=>faixa(r.fat)),'Faturamento do cliente',['Até R$ 99 mil','R$ 100–199 mil','R$ 200–499 mil','R$ 500–999 mil','R$ 1 mi ou mais','Não informado']);
+}
+let dDias=[],dPorDia={};
+function desenhaDias(){
+  const box=$('#d_fig'),W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  const L=34,R=10,T=14,B=26,iw=W-L-R,ih=H-T-B;
+  const vals=dDias.map(d=>est(dPorDia[d]||[]));const max=Math.max(metaDia+2,...vals.map(v=>v.agenda));
+  const n=Math.max(1,dDias.length),bw=Math.max(3,Math.min(46,iw/n-4)),step=iw/n;
+  const y=v=>T+ih-v/max*ih;let g='';
+  const ticks=max<=12?[0,5,10]:max<=25?[0,5,10,15,20,25]:[0,10,20,30,40];
+  ticks.filter(t=>t<=max).forEach(t=>{g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="rgba(255,255,255,.12)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="rgba(255,255,255,.7)">${t}</text>`});
+  vals.forEach((v,i)=>{const x=L+i*step+(step-bw)/2;let acc=0;
+    DCOR.forEach(([k,,cor])=>{const q=v[k];if(!q)return;const y0=y(acc),y1=y(acc+q);acc+=q;const h=Math.max(1,y0-y1-2);
+      g+=k==='aberta'?`<rect x="${x+1}" y="${y1+1}" width="${bw-2}" height="${Math.max(1,h-1)}" rx="2" fill="none" stroke="rgba(255,255,255,.55)" stroke-dasharray="3 2"/>`:`<rect x="${x}" y="${y1}" width="${bw}" height="${h}" rx="${acc===q?0:2}" fill="${cor}"/>`});
+    g+=`<rect class="hit" data-i="${i}" x="${L+i*step}" y="${T}" width="${step}" height="${ih}" fill="transparent" tabindex="0"/>`;
+    const lbl=n<=16||i%Math.ceil(n/12)===0;if(lbl)g+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.75)">${dDias[i].slice(8)}/${dDias[i].slice(5,7)}</text>`});
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(metaDia)}" y2="${y(metaDia)}" stroke="#f5c400" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-R}" y="${y(metaDia)-5}" text-anchor="end" font-size="11" font-weight="700" fill="#f5c400">meta ${metaDia}</text>`;
+  box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Reuniões por dia, por resultado">${g}</svg><div class="dtip" hidden></div>`;
+  const tip=box.querySelector('.dtip');
+  const mostraTip=(el)=>{const i=+el.dataset.i,v=vals[i],d=dDias[i];tip.hidden=false;tip.textContent='';
+    const h=document.createElement('b');h.textContent=d.split('-').reverse().slice(0,2).join('/')+' · '+v.agenda+' reuniões';tip.appendChild(h);
+    DCOR.forEach(([k,nome,cor])=>{if(!v[k])return;const row=document.createElement('div');const sw=document.createElement('i');sw.style.background=cor==='transparent'?'rgba(255,255,255,.5)':cor;row.appendChild(sw);row.appendChild(document.createTextNode(v[k]+' · '+nome));tip.appendChild(row)});
+    const r=el.getBoundingClientRect(),bb=box.getBoundingClientRect();let left=r.left-bb.left+r.width/2+8;if(left>W-170)left=r.left-bb.left-170;tip.style.left=Math.max(0,left)+'px';tip.style.top='8px'};
+  box.querySelectorAll('.hit').forEach(el=>{el.addEventListener('pointerenter',()=>mostraTip(el));el.addEventListener('focus',()=>mostraTip(el));el.addEventListener('pointerleave',()=>tip.hidden=true);el.addEventListener('blur',()=>tip.hidden=true)});
+}
+const roDash=new ResizeObserver(()=>{if(document.body.classList.contains('dash'))desenhaDias()});
+
+document.querySelectorAll('#d_presets [data-p]').forEach(b=>b.addEventListener('click',()=>{dPreset=b.dataset.p;carregaDash()}));
+$('#d_ini').addEventListener('change',()=>{if($('#d_ini').value){dPreset='custom';dIni=$('#d_ini').value;if(dFim<dIni)dFim=dIni;carregaDash()}});
+$('#d_fim').addEventListener('change',()=>{if($('#d_fim').value){dPreset='custom';dFim=$('#d_fim').value;if(dFim<dIni)dIni=dFim;carregaDash()}});
+$('#d_closer').addEventListener('change',e=>{dCloser=e.target.value;renderDash()});
+$('#d_sdr').addEventListener('change',e=>{dSdr=e.target.value;renderDash()});
+roDash.observe($('#d_fig'));
+function aplicaAba(){const sdr=location.hash==='#sdr',dash=location.hash==='#dash';document.body.classList.toggle('sdr',sdr);document.body.classList.toggle('dash',dash);
+  $('#aba-dash').setAttribute('aria-current',dash?'page':'false');if(dash)carregaDash();
+  $('#aba-sdr').setAttribute('aria-current',sdr?'page':'false');$('#aba-lista').setAttribute('aria-current',sdr||dash?'false':'page');
   if(sdr){pintaSSeg();if(!$('#s_data').value)$('#s_data').value=iso(new Date())}}
 window.addEventListener('hashchange',aplicaAba);
 // ---------- navegação de datas ----------
