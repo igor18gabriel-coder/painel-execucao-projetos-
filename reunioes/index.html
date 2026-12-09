@@ -70,7 +70,7 @@ h1{font:800 clamp(22px,2.6vw,34px)/1.05 "Roboto Condensed",sans-serif;margin:0;t
 .note{font-size:13px;color:var(--mut);margin:0 0 10px}
 .list{display:grid;gap:10px}
 .row{display:grid;grid-template-columns:100px 46px minmax(0,1fr) auto;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.row.nao_veio,.row.remarcada,.row.desqualificado{background:var(--soft)}
+.row.nao_veio,.row.remarcada,.row.remarcada_call,.row.desqualificado{background:var(--soft)}
 .hora{font:800 28px/1 "Roboto Condensed",sans-serif;white-space:nowrap;padding-top:4px}
 .box{width:44px;height:44px;border:2.5px solid rgba(255,255,255,.8);border-radius:8px;display:grid;place-items:center;background:var(--card);font:700 22px/1 "Roboto Condensed",sans-serif}
 .box.realizada{color:var(--ink)}
@@ -78,6 +78,8 @@ h1{font:800 clamp(22px,2.6vw,34px)/1.05 "Roboto Condensed",sans-serif;margin:0;t
 .box.nao_veio{border-color:var(--bad);color:var(--bad);background:var(--badS)}
 .box.desqualificado{border-color:var(--dq);color:var(--dq);background:var(--dqS)}
 .box.remarcada{border-color:var(--rem);color:var(--rem);background:var(--remS);border-radius:50%}
+.box.remarcada_call{border-color:#7cc4ff;color:#7cc4ff;background:#0f3f7a;border-radius:50%;font-size:15px}
+.tag.remc{background:#0f3f7a;color:#9fd3ff}
 .nm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:20px;line-height:1.2}
 .seg{display:inline-flex;gap:3px}
 .seg i{font:700 15px/1 "Roboto Condensed",sans-serif;font-style:normal;border:1.5px solid currentColor;border-radius:5px;padding:3px 6px}
@@ -203,7 +205,7 @@ body.tv .hora{font-size:3.13vh;padding:0}
 body.tv .row.prox .hora{background:var(--gold);color:var(--goldtx);border-radius:.74vh;padding:.46vh 0;text-align:center}
 body.tv .box{width:4.05vh;height:4.05vh;font-size:2.48vh;border-width:.28vh;border-color:rgba(255,255,255,.8)}
 body.tv .box.realizada{color:#eef2fb}
-body.tv .box.venda{border-color:var(--ok)}body.tv .box.nao_veio{border-color:var(--bad)}body.tv .box.remarcada{border-color:var(--rem)}body.tv .box.desqualificado{border-color:var(--dq)}
+body.tv .box.venda{border-color:var(--ok)}body.tv .box.nao_veio{border-color:var(--bad)}body.tv .box.remarcada{border-color:var(--rem)}body.tv .box.remarcada_call{border-color:#7cc4ff;font-size:1.6vh}body.tv .box.desqualificado{border-color:var(--dq)}
 body.tv .nm{font-size:2.48vh;gap:.6vw}
 body.tv .seg i{font-size:1.66vh;padding:.28vh .46vh}
 body.tv .tag{font-size:1.47vh;padding:.18vh .64vh}
@@ -217,6 +219,7 @@ body.tv .tvacts button[data-tv=venda][aria-pressed=true]{background:var(--okS);b
 body.tv .tvacts button[data-tv=nao_veio][aria-pressed=true]{background:var(--badS);border-color:var(--bad);color:var(--bad)}
 body.tv .tvacts button[data-tv=desqualificado][aria-pressed=true]{background:var(--dqS);border-color:var(--dq);color:var(--dq)}
 body.tv .tvacts button[data-tv=remarcar][aria-pressed=true]{background:var(--remS);border-color:var(--rem);color:var(--rem)}
+body.tv .tvacts button[data-tv=remcall][aria-pressed=true]{background:#0f3f7a;border-color:#7cc4ff;color:#9fd3ff}
 body.tv .tvacts button.on{background:var(--gold);border-color:var(--gold);color:var(--goldtx);transform:scale(1.06)}
 body.tv .dica{display:block;position:fixed;left:1vw;bottom:.92vh;padding:.55vh 1vw;border-radius:.92vh;background:#032d82ee;color:rgba(255,255,255,.74);font-size:1.47vh}
 body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
@@ -289,7 +292,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
     </div>
     <p class="note" id="d_aviso">Carregando…</p>
     <div class="dkpis" id="d_kpis"></div>
-    <div class="dcard"><div class="dhead"><h3>Reuniões por dia e resultado</h3><div class="dleg"><span><i class="" style="background:#2fbf6a"></i>Venda</span><span><i class="" style="background:#d7e3ff"></i>Realizada sem venda</span><span><i class="" style="background:#b48cff"></i>Desqualificado</span><span><i class="" style="background:#ff6b6b"></i>Não compareceu</span><span><i class="" style="background:#e8a317"></i>Remarcada</span><span><i class="ab" style="background:transparent"></i>Sem marcação</span><span><i class="mt"></i>Meta</span></div></div>
+    <div class="dcard"><div class="dhead"><h3>Reuniões por dia e resultado</h3><div class="dleg"><span><i class="" style="background:#2fbf6a"></i>Venda</span><span><i class="" style="background:#d7e3ff"></i>Realizada sem venda</span><span><i class="" style="background:#b48cff"></i>Desqualificado</span><span><i class="" style="background:#ff6b6b"></i>Não compareceu</span><span><i class="" style="background:#e8a317"></i>Remarcou sem call</span><span><i class="" style="background:#7cc4ff"></i>Remarcou em call</span><span><i class="ab" style="background:transparent"></i>Sem marcação</span><span><i class="mt"></i>Meta</span></div></div>
       <div class="fig dfig" id="d_fig"></div>
       <details><summary>Ver em tabela</summary><div id="d_tab"></div></details></div>
     <div class="dgrid">
@@ -298,7 +301,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
       <div class="dcard"><h3>Por segmento</h3><div id="d_seg_t"></div></div>
       <div class="dcard"><h3>Por faturamento do cliente</h3><div id="d_fat_t"></div></div>
     </div>
-    <p class="note">Como contamos: <b>comparecimento</b> = (realizadas + desqualificadas) ÷ (essas + não compareceram) · <b>conversão</b> = vendas ÷ realizadas · <b>conversão total</b> = vendas ÷ reuniões marcadas que não foram remarcadas · <b>no-show</b> = não compareceram ÷ base do comparecimento. Uma reunião remarcada aparece no dia original como "remarcada" e de novo no dia novo.</p>
+    <p class="note">Como contamos: <b>no-show</b> = (não compareceram + remarcaram sem call) ÷ base · <b>comparecimento</b> = (realizadas + desqualificadas) ÷ base · <b>base</b> = realizadas + desqualificadas + não compareceram + remarcaram sem call · <b>remarcadas em call</b> ficam fora do no-show, do comparecimento e da conversão · <b>conversão</b> = vendas ÷ realizadas · <b>conversão total</b> = vendas ÷ reuniões marcadas que não foram remarcadas. Uma reunião remarcada aparece no dia original e de novo no dia novo.</p>
   </section>
   <section id="sdrsec" class="sdrsec" aria-label="Lançar reunião">
     <div class="sdrgrid">
@@ -345,7 +348,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
     </div>
     <div class="g2"><label>Closer responsável<input type="text" id="f_closer" list="closers" autocomplete="off"></label><label>SDR que marcou<input type="text" id="f_sdr" list="sdrs" autocomplete="off"></label></div>
     <div class="g2">
-      <label>Status<select id="f_status"><option value="agendada">Agendada</option><option value="realizada">Realizada</option><option value="remarcada">Remarcada</option><option value="nao_veio">Não compareceu</option><option value="desqualificado">Desqualificado em call</option></select></label>
+      <label>Status<select id="f_status"><option value="agendada">Agendada</option><option value="realizada">Realizada</option><option value="remarcada">Remarcada sem call (conta no-show)</option><option value="remarcada_call">Remarcada em call</option><option value="nao_veio">Não compareceu</option><option value="desqualificado">Desqualificado em call</option></select></label>
       <label>Resultado<select id="f_res"><option value="">Pendente</option><option value="venda">Deu venda</option><option value="sem_venda">Sem venda</option></select></label>
     </div>
     <label>Observação<textarea id="f_obs" placeholder="ex.: esposa vai participar"></textarea></label>
@@ -392,7 +395,7 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const SEG_PAD=[{c:'P',n:'Pizzaria'},{c:'H',n:'Hamburgueria'},{c:'J',n:'Japonês'},{c:'C',n:'Chinês'},{c:'M',n:'Marmitaria'},{c:'S',n:'Salgados'},{c:'D',n:'Doceria'}];
-const ST={agendada:'Agendada',realizada:'Realizada',remarcada:'Remarcada',nao_veio:'Não veio',desqualificado:'Desqualificado'};
+const ST={agendada:'Agendada',realizada:'Realizada',remarcada_call:'Remarcou em call',remarcada:'Remarcou sem call',nao_veio:'Não veio',desqualificado:'Desqualificado'};
 let metaDia=10,selId='',selBtn=0,proxId='',proxIds=new Set(),reunioes=[],segs=SEG_PAD.slice(),dia=iso(new Date()),filtro='',editId=null,remId=null;
 
 const fmtFat=v=>{const n=Number(v);if(!n&&n!==0||v===''||v==null)return '';return n>=1000?'R$ '+(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':'R$ '+n.toLocaleString('pt-BR')+' mil'};
@@ -405,6 +408,7 @@ function boxOf(r){
   if(r.status==='nao_veio')return['nao_veio','✗'];
   if(r.status==='desqualificado')return['desqualificado','⊘'];
   if(r.status==='remarcada')return['remarcada','R'];
+  if(r.status==='remarcada_call')return['remarcada_call','RC'];
   return['',''];
 }
 
@@ -413,13 +417,13 @@ function render(){
   $('#titulo').textContent=dia===iso(new Date())?'Reuniões de hoje':'Reuniões · '+fmtDia(dia);
   const doDia=reunioes.filter(r=>r.data===dia);
   // KPIs
-  const real=doDia.filter(r=>r.status==='realizada'),vendas=real.filter(r=>r.resultado==='venda'),nv=doDia.filter(r=>r.status==='nao_veio'),rem=doDia.filter(r=>r.status==='remarcada'),dq=doDia.filter(r=>r.status==='desqualificado');
+  const real=doDia.filter(r=>r.status==='realizada'),vendas=real.filter(r=>r.resultado==='venda'),nv=doDia.filter(r=>r.status==='nao_veio'),rem=doDia.filter(r=>r.status==='remarcada'),remc=doDia.filter(r=>r.status==='remarcada_call'),dq=doDia.filter(r=>r.status==='desqualificado');
   const comp=real.length+nv.length?Math.round(real.length/(real.length+nv.length)*100)+'%':'—';
   const conv=real.length?Math.round(vendas.length/real.length*100)+'%':'—';
   {const feitas=doDia.length,falta=Math.max(0,metaDia-feitas),pct=metaDia?Math.min(100,Math.round(feitas/metaDia*100)):0,m=$('#meta');
    m.className='metadia'+(falta===0&&metaDia>0?' ok':'');
    m.innerHTML=`<div class="ml">Meta do dia</div><div class="mv">${feitas}<small> / ${metaDia} reuniões</small></div><div class="mbar"><i style="width:${pct}%"></i></div><div class="mf">${falta===0?'Meta batida!':'Faltam '+falta+(falta===1?' reunião':' reuniões')}</div>`;}
-  $('#kpis').innerHTML=[[doDia.length,'reuniões no dia'],[real.length,'realizadas'],[vendas.length+' · '+conv,'vendas · conversão'],[nv.length,'não compareceram'],[rem.length,'remarcadas'],[dq.length,'desqualificados']]
+  $('#kpis').innerHTML=[[doDia.length,'reuniões no dia'],[real.length,'realizadas'],[vendas.length+' · '+conv,'vendas · conversão'],[nv.length+rem.length,'no-show'],[remc.length,'remarcadas em call'],[dq.length,'desqualificados']]
     .map(([b,s],i)=>`<div class="kpi${i===2?' g':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')+leadCard();
   // closers
   const cls=[...new Set(reunioes.map(r=>r.closer).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
@@ -452,12 +456,13 @@ function rowHtml(r){
   if(r.status==='realizada')tag=r.resultado==='venda'?'<span class="tag venda">Venda</span>':r.resultado==='sem_venda'?'<span class="tag sem">Sem venda</span>':'<span class="tag pend">Resultado pendente</span>';
   else if(r.status==='nao_veio')tag='<span class="tag nv">Não compareceu</span>';
   else if(r.status==='desqualificado')tag='<span class="tag dq">Desqualificado em call</span>';
-  else if(r.status==='remarcada')tag=`<span class="tag rem">Remarcada${r.rem_de?' · era '+esc(r.rem_de):''}</span>`;
+  else if(r.status==='remarcada')tag=`<span class="tag rem">Remarcada sem call${r.rem_de?' · era '+esc(r.rem_de):''}</span>`;
+  else if(r.status==='remarcada_call')tag=`<span class="tag remc">Remarcada em call${r.rem_de?' · era '+esc(r.rem_de):''}</span>`;
   if(proxIds.has(r.id))tag='<span class="tag px">Próxima</span>'+tag;
   const id=esc(r.id);
   const stBtns=Object.entries(ST).map(([k,v])=>`<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${r.status===k}">${v}</button>`).join('');
   const resBtns=r.status==='realizada'?`<div class="seg2 res" role="group" aria-label="Deu venda?">${[['venda','Deu venda'],['sem_venda','Sem venda']].map(([k,v])=>`<button type="button" data-res="${k}" data-v="${k}" data-id="${id}" aria-pressed="${r.resultado===k}">${v}</button>`).join('')}</div>`:'';
-  const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['nao_veio','Não veio',r.status==='nao_veio'],['desqualificado','Desqualificado',r.status==='desqualificado'],['remarcar','Remarcar',r.status==='remarcada'],['hora','Horário: '+(r.hora||'--:--'),false],['closer',r.closer?'Closer: '+r.closer:'Definir closer',false]]
+  const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['nao_veio','Não veio',r.status==='nao_veio'],['desqualificado','Desqualificado',r.status==='desqualificado'],['remarcar','Remarcou sem call',r.status==='remarcada'],['remcall','Remarcou em call',r.status==='remarcada_call'],['hora','Horário: '+(r.hora||'--:--'),false],['closer',r.closer?'Closer: '+r.closer:'Definir closer',false]]
     .map(([k,v,on])=>`<button type="button" data-tv="${k}" data-id="${id}" aria-pressed="${on}">${esc(v)}</button>`).join('');
   return `<article class="row ${esc(r.status)}${proxIds.has(r.id)?' prox':''}" data-id="${id}">
     <div class="hora">${esc(r.hora||'--:--')}</div>
@@ -554,7 +559,7 @@ document.addEventListener('click',async e=>{
   const r=reunioes.find(x=>x.id===t.dataset.id);if(!r)return;
   if(t.dataset.st){
     const st=t.dataset.st;
-    if(st==='remarcada'){abrirRem(r);return}
+    if(st==='remarcada'||st==='remarcada_call'){abrirRem(r,st);return}
     if(st===r.status)return;
     const d={status:st};if(st!=='realizada')d.resultado='';
     await salvar(r.id,d);
@@ -594,13 +599,14 @@ $('#frm').addEventListener('submit',async e=>{
 });
 
 // ---------- remarcar ----------
-function abrirRem(r){remId=r.id;$('#rInfo').textContent=r.cliente+' · hoje marcada para '+r.hora+' de '+r.data.split('-').reverse().slice(0,2).join('/');$('#r_data').value=r.data;$('#r_hora').value=r.hora;$('#dlgR').showModal()}
+let remTipo='remarcada';
+function abrirRem(r,tipo){remTipo=tipo||'remarcada';$('#dlgR .dh').textContent=remTipo==='remarcada_call'?'Remarcada em call':'Remarcada sem call (conta como no-show)';remId=r.id;$('#rInfo').textContent=r.cliente+' · hoje marcada para '+r.hora+' de '+r.data.split('-').reverse().slice(0,2).join('/');$('#r_data').value=r.data;$('#r_hora').value=r.hora;$('#dlgR').showModal()}
 $('#frmR').addEventListener('submit',async e=>{
   e.preventDefault();const r=reunioes.find(x=>x.id===remId);if(!r)return;
   const nd=$('#r_data').value||r.data,nh=$('#r_hora').value||r.hora,mudou=nd!==r.data||nh!==r.hora;
-  const d={status:'remarcada',resultado:'',remarcacoes:(Number(r.remarcacoes)||0)+(mudou||r.status!=='remarcada'?1:0)};
+  const d={status:remTipo,resultado:'',remarcacoes:(Number(r.remarcacoes)||0)+(mudou||r.status!==remTipo?1:0)};
   if(mudou){d.data=nd;d.hora=nh;d.rem_de=r.data.split('-').reverse().slice(0,2).join('/')+' '+r.hora}
-  if(await salvar(r.id,d)){$('#dlgR').close();if(mudou&&nd!==dia){toast('Remarcada para '+nd.split('-').reverse().slice(0,2).join('/')+' '+nh)}else toast('Marcada como remarcada')}
+  if(await salvar(r.id,d)){$('#dlgR').close();if(mudou&&nd!==dia){toast('Remarcada para '+nd.split('-').reverse().slice(0,2).join('/')+' '+nh)}else toast(remTipo==='remarcada_call'?'Marcada: remarcada em call':'Marcada: remarcada sem call')}
 });
 
 // ---------- segmentos ----------
@@ -745,7 +751,7 @@ $('#sfrm').addEventListener('submit',async e=>{
     limpaS();msg.className='note ok';msg.textContent='Reunião de '+d.cliente+' lançada para '+dd+' às '+d.hora+'. Pode colar a próxima.';toast('Reunião lançada')}
 });
 // ---------- aba Resultados (dashboard) ----------
-const DCOR=[['venda','Venda','#2fbf6a'],['realizada','Realizada sem venda','#d7e3ff'],['desqualificado','Desqualificado','#b48cff'],['nao_veio','Não compareceu','#ff6b6b'],['remarcada','Remarcada','#e8a317'],['aberta','Sem marcação','transparent']];
+const DCOR=[['venda','Venda','#2fbf6a'],['realizada','Realizada sem venda','#d7e3ff'],['desqualificado','Desqualificado','#b48cff'],['nao_veio','Não compareceu','#ff6b6b'],['remarcada','Remarcou sem call','#e8a317'],['remarcada_call','Remarcou em call','#7cc4ff'],['aberta','Sem marcação','transparent']];
 let dIni='',dFim='',dPreset='mes',dData=[],dLeads=[],dCloser='',dSdr='',dCarregando=false;
 function addDias(s,n){const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))}
 function presetRange(p){const h=iso(new Date()),t=new Date();
@@ -754,10 +760,10 @@ function presetRange(p){const h=iso(new Date()),t=new Date();
   if(p==='mes')return[iso(new Date(t.getFullYear(),t.getMonth(),1)),h];
   if(p==='mespass')return[iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0))];
   if(p==='tudo')return['2026-11-01',h];return[dIni||h,dFim||h]}
-function cat(r){if(r.status==='realizada')return r.resultado==='venda'?'venda':'realizada';if(r.status==='desqualificado'||r.status==='nao_veio'||r.status==='remarcada')return r.status;return 'aberta'}
-function est(arr){const o={agenda:arr.length,venda:0,realizada:0,desqualificado:0,nao_veio:0,remarcada:0,aberta:0,semres:0};
+function cat(r){if(r.status==='realizada')return r.resultado==='venda'?'venda':'realizada';if(r.status==='desqualificado'||r.status==='nao_veio'||r.status==='remarcada'||r.status==='remarcada_call')return r.status;return 'aberta'}
+function est(arr){const o={agenda:arr.length,venda:0,realizada:0,desqualificado:0,nao_veio:0,remarcada:0,remarcada_call:0,aberta:0,semres:0};
   const h=iso(new Date());arr.forEach(r=>{o[cat(r)]++;if((r.status==='realizada'&&!r.resultado)||(r.status==='agendada'&&r.data<h))o.semres++});
-  o.real=o.venda+o.realizada;o.comp=o.real+o.desqualificado;o.base=o.comp+o.nao_veio;o.efet=o.agenda-o.remarcada;return o}
+  o.real=o.venda+o.realizada;o.comp=o.real+o.desqualificado;o.noshow=o.nao_veio+o.remarcada;o.base=o.comp+o.noshow;o.efet=o.agenda-o.remarcada-o.remarcada_call;return o}
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 const pctN=(a,b)=>b?a/b:0;
 async function carregaDash(){
@@ -793,8 +799,8 @@ function renderDash(){
     ['Realizadas',String(o.real),o.realizada+' sem venda ou pendentes'],
     ['Vendas',String(o.venda),'conversão total '+pct(o.venda,o.efet)+' das marcadas','hi'],
     ['Conversão',pct(o.venda,o.real),'vendas ÷ realizadas','hi'],
-    ['No-show',pct(o.nao_veio,o.base),o.nao_veio+' não compareceram'],
-    ['Remarcadas',String(o.remarcada),pct(o.remarcada,o.agenda)+' da agenda'],
+    ['No-show',pct(o.noshow,o.base),o.nao_veio+' não vieram + '+o.remarcada+' remarcaram sem call'],
+    ['Remarcadas em call',String(o.remarcada_call),'fora do no-show e da conversão'],
     ['Desqualificados',String(o.desqualificado),pct(o.desqualificado,o.comp)+' de quem compareceu'],
     ['Meta diária ('+metaDia+')',diasCom.length?diasMeta+' de '+diasCom.length:'—','dias com a meta batida'],
     ['Sem resultado',String(o.semres),o.semres?'reuniões passadas para marcar':'tudo marcado',o.semres?'alerta':'']];
@@ -871,7 +877,7 @@ setInterval(()=>{if(!document.querySelector('dialog[open]'))carregar()},20000);
 setInterval(()=>{if(leads.dia===dia)carregarLeads()},10000);
 let manualAte=0;
 const PAUSA=120000; // depois de usar o controle, espera 2 min e volta para as próximas
-const TVA=['feita','venda','nao_veio','desqualificado','remarcar','hora','closer'];
+const TVA=['feita','venda','nao_veio','desqualificado','remarcar','remcall','hora','closer'];
 const suave=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}catch(_){return 'auto'}};
 const posY=()=>window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;
 function rolaPara(y){try{window.scrollTo({top:y,behavior:suave()})}catch(_){try{window.scrollTo(0,y)}catch(__){}}}
@@ -889,7 +895,8 @@ async function acaoTV(id,a){
   else if(a==='venda'){d=r.resultado==='venda'?{resultado:''}:{status:'realizada',resultado:'venda'};msg=r.resultado==='venda'?'Venda desmarcada':'Venda registrada'}
   else if(a==='desqualificado'){d=r.status==='desqualificado'?{status:'agendada'}:{status:'desqualificado',resultado:''};msg=r.status==='desqualificado'?'Desmarcada':'Marcada: desqualificado em call'}
   else if(a==='nao_veio'){d=r.status==='nao_veio'?{status:'agendada'}:{status:'nao_veio',resultado:''};msg=r.status==='nao_veio'?'Desmarcada':'Marcada: não veio'}
-  else if(a==='remarcar'){d=r.status==='remarcada'?{status:'agendada'}:{status:'remarcada',resultado:'',remarcacoes:(Number(r.remarcacoes)||0)+1};msg=r.status==='remarcada'?'Desmarcada':'Marcada como remarcada'}
+  else if(a==='remarcar'){d=r.status==='remarcada'?{status:'agendada'}:{status:'remarcada',resultado:'',remarcacoes:(Number(r.remarcacoes)||0)+1};msg=r.status==='remarcada'?'Desmarcada':'Remarcou sem call (no-show)'}
+  else if(a==='remcall'){d=r.status==='remarcada_call'?{status:'agendada'}:{status:'remarcada_call',resultado:'',remarcacoes:(Number(r.remarcacoes)||0)+1};msg=r.status==='remarcada_call'?'Desmarcada':'Remarcou em call'}
   if(d&&await salvar(id,d))toast(r.cliente+': '+msg);
 }
 // ---------- seletor de closer pelo controle ----------
