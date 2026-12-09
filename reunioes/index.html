@@ -113,8 +113,25 @@ textarea{min-height:64px;resize:vertical}
 .df div{display:flex;gap:8px}
 .segpick{display:flex;flex-wrap:wrap;gap:6px}
 .segpick button{min-height:40px;padding:0 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:14px}
-.segpick button[aria-pressed=true]{border-color:var(--navy);background:var(--navy);color:#fff}
+.segpick button[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:var(--goldtx);font-weight:700}
 .segrow{display:grid;grid-template-columns:70px 1fr 44px;gap:8px}
+.abas{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.abas a{color:var(--mut);text-decoration:none;font-weight:700;font-size:16px;padding:10px 14px;border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px;display:inline-flex;align-items:center}
+.abas a[aria-current=page]{color:var(--ink);border-bottom-color:var(--gold)}
+.sdrsec{display:none}
+body.sdr .sdrsec{display:block}
+body.sdr .bar,body.sdr #aviso,body.sdr #lista{display:none}
+body.tv .abas,body.tv .sdrsec{display:none!important}
+.sdrgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.sdrcol h2{font-size:18px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em}
+.sdrsec textarea,.sdrsec input,.sdrsec select{width:100%}
+#s_txt{min-height:320px;font-size:16px;line-height:1.45}
+.sdrnome{margin-top:12px}
+.sform{display:grid;gap:12px;background:var(--card);border-radius:12px;padding:16px}
+.lbl{font-size:14px;font-weight:600;margin-bottom:4px}
+.sacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#s_msg.ok{color:var(--ok)}#s_msg.err{color:var(--bad)}
+@media(max-width:860px){.sdrgrid{grid-template-columns:1fr}#s_txt{min-height:220px}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -209,6 +226,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
 </div></div></header>
 
 <main class="band"><div class="wrap">
+  <nav class="abas" aria-label="Abas"><a href="#" id="aba-lista" aria-current="page">Reuniões</a><a href="#sdr" id="aba-sdr">Lançar reunião (SDR)</a></nav>
   <div class="bar">
     <div class="chips" id="fcloser" aria-label="Filtrar por closer"></div>
     <div class="acts">
@@ -219,6 +237,30 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
   </div>
   <p class="note" id="aviso">Carregando reuniões…</p>
   <div class="list" id="lista"></div>
+  <section id="sdrsec" class="sdrsec" aria-label="Lançar reunião">
+    <div class="sdrgrid">
+      <div class="sdrcol">
+        <h2>1. Cole a mensagem da reunião</h2>
+        <p class="note">Do mesmo jeito que vocês mandam no WhatsApp: nome, data, horário, segmento, faturamento, entrega, CMV, sócio, cidade… em qualquer ordem. Uma reunião por vez.</p>
+        <textarea id="s_txt" rows="14" placeholder="Alex&#10;14:00&#10;09/12&#10;Hamburgueria&#10;100k&#10;CMV 31%&#10;9 pessoas&#10;40 min&#10;Andradina SP&#10;Tem esposa"></textarea>
+        <label class="sdrnome">2. Seu nome (SDR que marcou)<input type="text" id="s_sdr" list="sdrs" autocomplete="off" placeholder="ex.: Lucas"></label>
+      </div>
+      <div class="sdrcol">
+        <h2>3. Confira e lance</h2>
+        <form id="sfrm" class="sform">
+          <label>Cliente<input type="text" id="s_cliente" required autocomplete="off"></label>
+          <div class="g2"><label>Data<input type="date" id="s_data" required></label><label>Horário<input type="time" id="s_hora" required step="300"></label></div>
+          <div><div class="lbl">Segmento</div><div class="segpick" id="s_seg"></div></div>
+          <div class="g2"><label>Faturamento (R$ mil/mês)<input type="number" id="s_fat" min="0" step="0.1" inputmode="decimal"></label><label>Tempo de entrega<input type="text" id="s_ent" list="ents"></label></div>
+          <div class="g2"><label>Tem sócio?<select id="s_socio"><option value="nao">Não</option><option value="sim">Sim</option></select></label><label>Nome do sócio<input type="text" id="s_socioNome" autocomplete="off"></label></div>
+          <label>Closer (se já souber)<input type="text" id="s_closer" list="closers" autocomplete="off"></label>
+          <label>Observação<textarea id="s_obs" rows="4"></textarea></label>
+          <p class="note" id="s_msg" role="status"></p>
+          <div class="sacts"><button type="button" class="btn" id="s_limpar">Limpar</button><button class="btn pri" id="s_lancar">Lançar reunião</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
 </div></main>
 
 <dialog id="dlg"><form id="frm" method="dialog">
@@ -238,7 +280,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
       <label>Tem sócio?<select id="f_socio"><option value="nao">Não</option><option value="sim">Sim</option></select></label>
       <label>Nome do sócio<input type="text" id="f_socioNome" autocomplete="off"></label>
     </div>
-    <label>Closer responsável<input type="text" id="f_closer" list="closers" autocomplete="off"></label>
+    <div class="g2"><label>Closer responsável<input type="text" id="f_closer" list="closers" autocomplete="off"></label><label>SDR que marcou<input type="text" id="f_sdr" list="sdrs" autocomplete="off"></label></div>
     <div class="g2">
       <label>Status<select id="f_status"><option value="agendada">Agendada</option><option value="realizada">Realizada</option><option value="remarcada">Remarcada</option><option value="nao_veio">Não compareceu</option><option value="desqualificado">Desqualificado em call</option></select></label>
       <label>Resultado<select id="f_res"><option value="">Pendente</option><option value="venda">Deu venda</option><option value="sem_venda">Sem venda</option></select></label>
@@ -273,6 +315,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
   <div class="df"><span></span><div><button type="button" class="btn" id="pCanc">Cancelar</button><button class="btn pri">Confirmar</button></div></div>
 </form></dialog>
 <datalist id="closers"></datalist>
+<datalist id="sdrs"><option value="Lucas"></datalist>
 <datalist id="ents"><option value="30min"><option value="45min"><option value="1h"><option value="1h30"><option value="2h"></datalist>
 <div class="toast" id="toast" role="status"></div>
 <button class="sair" id="sair">Sair do modo TV</button>
@@ -318,6 +361,7 @@ function render(){
   // closers
   const cls=[...new Set(reunioes.map(r=>r.closer).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   $('#closers').innerHTML=cls.map(c=>`<option value="${esc(c)}">`).join('');
+  {const ss=[...new Set(['Lucas'].concat(reunioes.map(r=>r.sdr).filter(Boolean)))];$('#sdrs').innerHTML=ss.map(c=>`<option value="${esc(c)}">`).join('')}
   const clsDia=[...new Set(doDia.map(r=>r.closer||'Sem closer'))].sort((a,b)=>a.localeCompare(b,'pt'));
   if(filtro&&!clsDia.includes(filtro))filtro='';
   $('#fcloser').innerHTML=['',...clsDia].map(c=>`<button class="chip" data-f="${esc(c)}" aria-pressed="${filtro===c}">${c?esc(c)+' · '+doDia.filter(r=>(r.closer||'Sem closer')===c).length:'Todos'}</button>`).join('');
@@ -339,6 +383,7 @@ function rowHtml(r){
   if(r.fat!==''&&r.fat!=null)meta.push(`<span>Faturamento <b>${esc(fmtFat(r.fat))}</b></span>`);
   if(r.entrega)meta.push(`<span>Entrega <b>${esc(r.entrega)}</b></span>`);
   meta.push(r.socio?`<span>Sócio <b>${esc(r.socio_nome||'sim (nome a confirmar)')}</b></span>`:`<span>Sem sócio</span>`);
+  if(r.sdr)meta.push(`<span>SDR <b>${esc(r.sdr)}</b></span>`);
   if(r.obs)meta.push(`<span>${esc(r.obs)}</span>`);
   let tag='';
   if(r.status==='realizada')tag=r.resultado==='venda'?'<span class="tag venda">Venda</span>':r.resultado==='sem_venda'?'<span class="tag sem">Sem venda</span>':'<span class="tag pend">Resultado pendente</span>';
@@ -364,7 +409,7 @@ function rowHtml(r){
 
 // ---------- banco (Supabase) ----------
 const SB='https://dqdlnywyiiuaeqvpkuek.supabase.co',KEY='sb_publishable_I0FQ1IXsOipjv14n1EXlaQ_oZrHVd7o';
-const CAMPOS=['id','cliente','data','hora','seg','fat','entrega','socio','socio_nome','closer','status','resultado','obs','remarcacoes','rem_de'];
+const CAMPOS=['id','cliente','data','hora','seg','fat','entrega','socio','socio_nome','closer','status','resultado','obs','remarcacoes','rem_de','sdr'];
 async function api(path,body){
   const r=await fetch(SB+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}
@@ -463,7 +508,7 @@ function abrir(id){
   $('#dlgT').textContent=id?'Editar reunião':'Nova reunião';
   $('#f_cliente').value=r.cliente||'';$('#f_data').value=r.data||dia;$('#f_hora').value=r.hora||'';
   $('#f_fat').value=r.fat==null?'':r.fat;$('#f_ent').value=r.entrega||'';$('#f_socio').value=r.socio?'sim':'nao';$('#f_socioNome').value=r.socio_nome||'';
-  $('#f_closer').value=r.closer||'';$('#f_status').value=r.status||'agendada';$('#f_res').value=r.resultado||'';$('#f_obs').value=r.obs||'';
+  $('#f_closer').value=r.closer||'';$('#f_sdr').value=r.sdr||'';$('#f_status').value=r.status||'agendada';$('#f_res').value=r.resultado||'';$('#f_obs').value=r.obs||'';
   segSel=(r.seg||[]).slice();pintaSeg();$('#bdel').style.visibility=id?'visible':'hidden';
   $('#dlg').showModal();$('#f_cliente').focus();
 }
@@ -477,7 +522,7 @@ $('#frm').addEventListener('submit',async e=>{
   const st=$('#f_status').value,fatV=$('#f_fat').value;
   const d={cliente:$('#f_cliente').value.trim(),data:$('#f_data').value,hora:$('#f_hora').value,seg:segSel.slice(),
     fat:fatV===''?'':Number(fatV),entrega:$('#f_ent').value.trim(),socio:$('#f_socio').value==='sim',
-    socio_nome:$('#f_socio').value==='sim'?$('#f_socioNome').value.trim():'',closer:$('#f_closer').value.trim(),
+    socio_nome:$('#f_socio').value==='sim'?$('#f_socioNome').value.trim():'',closer:$('#f_closer').value.trim(),sdr:$('#f_sdr').value.trim(),
     status:st,resultado:st==='realizada'?$('#f_res').value:'',obs:$('#f_obs').value.trim()};
   if(!d.cliente||!d.data||!d.hora)return;
   const novo=!editId,id=editId||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
@@ -510,6 +555,136 @@ $('#frmS').addEventListener('submit',async e=>{
 $('#frmP').addEventListener('submit',e=>{e.preventDefault();const v=$('#p_pin').value.trim();if(!v)return;$('#dlgP').close();const f=pinEspera;pinEspera=null;f&&f(v)});
 $('#pCanc').addEventListener('click',()=>{$('#dlgP').close();const f=pinEspera;pinEspera=null;f&&f('')});
 $('#dlgP').addEventListener('cancel',()=>{const f=pinEspera;pinEspera=null;f&&f('')});
+// ---------- leitura da mensagem do SDR ----------
+const SEG_PALAVRAS=[[/pizz/i,'P'],[/hamb|burg|burguer|lanche/i,'H'],[/sushi|japa|japon|temaki/i,'J'],[/restaurante|comida|gastro|bistr|self.?service|buf[eê]|bifet|à la carte|a la carte|lounge/i,'R'],[/marmit/i,'M'],[/esfi[hr]/i,'E'],[/frango|kfc/i,'F'],[/chin[eê]s/i,'C'],[/doce|confeit/i,'D']];
+function soNumero(s){return String(s).replace(/\s/g,'')}
+function lerFat(s){
+  const m=String(s).replace(/\s+/g,' ').match(/(\d+(?:[.,]\d+)?)\s*(k|mil\b|milh[õo]es|milh[ãa]o|mi\b|m\b|m\+)/i);
+  if(!m)return null;
+  let n=parseFloat(m[1].replace(',','.'));const u=m[2].toLowerCase();
+  if(/^(m|mi|m\+)$/.test(u)||u.indexOf('milh')===0)n=n*1000;
+  return Math.round(n*10)/10;
+}
+function lerHora(s){
+  const m=String(s).match(/\b(\d{1,2})(?::(\d{2})|h(\d{2})|hrs|hs|h)(?![\w])/i);
+  if(!m)return '';const h=+m[1];if(h<7||h>23)return '';
+  return pad(h)+':'+(m[2]||m[3]||'00');
+}
+function lerData(s){
+  const m=String(s).match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if(!m)return '';const d=+m[1],mo=+m[2];if(d<1||d>31||mo<1||mo>12)return '';
+  const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):String(new Date().getFullYear());
+  return y+'-'+pad(mo)+'-'+pad(d);
+}
+function lerEntrega(s){
+  let t=String(s).replace(/tempo de entrega( do delivery)?|de entrega|no delivery|entrega|delivery/ig,'').replace(/[:\-–]+\s*$/,'').trim();
+  t=t.replace(/minutos?/ig,'min').replace(/\s+min/ig,'min').replace(/\s+/g,' ').trim();
+  return t.slice(0,30);
+}
+function lerSocio(linha,out){
+  const l=linha.toLowerCase();
+  if(/sem s[óo]ci|n[ãa]o tem s[óo]ci|n[ãa]o possui s[óo]ci|^sozinh|apenas ele|apenas ela|s[óo] ele\b|s[óo] ela\b/.test(l)){out.socio=false;out.socio_nome='';return true}
+  const nome=/esposa/.test(l)?'Esposa':/marido/.test(l)?'Marido':/irm[ãa]/.test(l)?'Irmão':/filh/.test(l)?'Filho':/\bpai\b/.test(l)?'Pai':/investidor/.test(l)?'Sócio investidor':'';
+  if(/s[óo]ci[oa]/.test(l)||/^(tem )?(esposa|marido)$/.test(l)){out.socio=true;if(nome&&!out.socio_nome)out.socio_nome=nome;return true}
+  return false;
+}
+function parseMsg(texto){
+  const out={cliente:'',data:'',hora:'',seg:[],fat:'',entrega:'',socio:false,socio_nome:'',closer:'',sdr:'',obs:''};
+  const obs=[];
+  let bruto=String(texto||'');
+  if(bruto.trim().split(/\r?\n/).length<=2&&(bruto.match(/,/g)||[]).length>=2)bruto=bruto.replace(/,\s*/g,'\n');
+  const linhas=bruto.split(/\r?\n/).map(l=>l.replace(/^[\s\-–•*·]+/,'').replace(/^\[[x ]\]\s*/i,'').trim()).filter(Boolean);
+  linhas.forEach((linha,idx)=>{
+    let l=linha;
+    // cabeçalho "REUNIÃO JOHN 09/12 ÀS 11H"
+    if(/^reuni[ãa]o\b/i.test(l)){
+      const d=lerData(l),h=lerHora(l);if(d&&!out.data)out.data=d;if(h&&!out.hora)out.hora=h;
+      const nome=l.replace(/^reuni[ãa]o\s*/i,'').replace(/\d{1,2}\/\d{1,2}(\/\d{2,4})?/g,' ').replace(/\d{1,2}(:\d{2}|h\d{0,2}|hrs|hs)/ig,' ').replace(/[-–,]+/g,' ')
+        .split(/\s+/).filter(w=>w&&!/^(com|às|as|dia|hoje|amanhã|horas?|h)$/i.test(w)).join(' ');
+      if(nome&&!out.cliente)out.cliente=titulo(nome);
+      return;
+    }
+    // "Rótulo: valor"
+    let lab=null;{let i=l.indexOf(':');const fp=l.indexOf('(');
+      if(i>0&&fp>=0&&fp<i&&l.indexOf(')',fp)>i){const fc=l.indexOf(')',fp);i=l.indexOf(':',fc)}
+      if(i>1&&i<=95&&!/^\d/.test(l)&&!/\d$/.test(l.slice(0,i)))lab=[l,l.slice(0,i),l.slice(i+1)]}
+    if(lab){
+      const k=lab[1].toLowerCase(),v=lab[2].trim();
+      if(!v)return;
+      if(/nome do cliente|^nome$|^cliente/.test(k)){if(!out.cliente)out.cliente=titulo(v);return}
+      if(/sdr/.test(k)){out.sdr=v;return}
+      if(/closer/.test(k)){out.closer=v;return}
+      if(/hor[áa]rio|^hora/.test(k)){const h=lerHora(v);if(h)out.hora=h;const d=lerData(v);if(d&&!out.data)out.data=d;return}
+      if(/^data|^dia/.test(k)){const d=lerData(v);if(d)out.data=d;return}
+      if(/fatur/.test(k)){const f=lerFat(v);if(f!=null&&out.fat==='')out.fat=f;else obs.push('Faturamento: '+v);return}
+      if(/entrega/.test(k)){if(/n[ãa]o|sem/i.test(v)&&!/\d/.test(v))obs.push('Entrega: '+v);else out.entrega=lerEntrega(v);return}
+      if(/s[óo]ci/.test(k)){if(!lerSocio(v,out)){if(/^n[ãa]o/i.test(v))out.socio=false;else if(/^sim|\d/i.test(v)){out.socio=true}}obs.push('Sócios: '+v);return}
+      if(/dor|dificuldade/.test(k)){obs.push('Dificuldade: '+v.replace(/^["“]|["”]$/g,''));return}
+      if(/estabelecimento|empresa|loja|marca/.test(k)){obs.push(v);return}
+      if(/cidade/.test(k)){obs.push(v);return}
+      if(/cmv/.test(k)){obs.push('CMV '+v);return}
+      obs.push(lab[1].trim()+': '+v);return;
+    }
+    if(/^closer\b/i.test(l)||/\bcloser\s+[A-ZÁÉÍÓÚÂÊÔÃÕ]/.test(l)){const m=l.match(/closer\s*[:\-]?\s*(.+)$/i);if(m)out.closer=titulo(m[1].replace(/[.,;].*$/,''));return}
+    if(/^sdr\b/i.test(l)){const m=l.match(/sdr\s*[:\-]?\s*(.+)$/i);if(m)out.sdr=titulo(m[1]);return}
+    if(!out.hora&&/hor[áa]rio|\b(às|as)\s+\d/i.test(l)){const h=lerHora(l);if(h){out.hora=h;return}}
+    // primeira linha curta sem números = nome
+    if(idx===0&&!out.cliente&&!/\d/.test(l)&&l.length<=40){out.cliente=titulo(l);return}
+    const soH=lerHora(l),soD=lerData(l);
+    if(l.length<=18&&(soH||soD)&&!/min|k\b|%/i.test(l)){if(soH&&!out.hora)out.hora=soH;if(soD&&!out.data)out.data=soD;return}
+    if(/cmv/i.test(l)){obs.push(l);return}
+    if(/\bmin\b|minuto|entrega/i.test(l)||/^\d{1,2}\s*h(\d{2})?$/i.test(l)||/^\d{1,2}h\s*(a|-)\s*\d/i.test(l)){if(!out.entrega&&/\d/.test(l))out.entrega=lerEntrega(l);else obs.push(l);return}
+    const f=/%/.test(l)?null:lerFat(l);
+    if(f!=null){if(out.fat==='')out.fat=f;if(!/^(fatura(mento)?\s*:?\s*)?[\d.,]+\s*(k|mil|m|mi|milh\S*)\+?(\s*(de\s+)?fatura(mento)?(\s+mensal)?)?$/i.test(l))obs.push(l);return}
+    if(lerSocio(l,out)){if(!/^(tem )?(esposa|marido)$|^sem s[óo]cio$|^sozinh[oa]$/i.test(l))obs.push(l);return}
+    obs.push(l);
+  });
+  const tudo=String(texto||'');
+  SEG_PALAVRAS.map(([re,c])=>{const m=tudo.search(re);return[m,c]}).filter(([m])=>m>=0).sort((a,b)=>a[0]-b[0]).forEach(([,c])=>{if(out.seg.indexOf(c)<0)out.seg.push(c)});
+  if(!out.data)out.data=iso(new Date());
+  out.obs=obs.join(' · ');
+  return out;
+}
+function titulo(s){return String(s).toLowerCase().replace(/(^|\s)(\S)/g,(a,b,c)=>b+c.toUpperCase()).trim()}
+
+// ---------- aba do SDR ----------
+let sSeg=[];
+function pintaSSeg(){$('#s_seg').innerHTML=segs.map(x=>`<button type="button" data-ss="${esc(x.c)}" aria-pressed="${sSeg.indexOf(x.c)>=0}">${esc(x.c)} · ${esc(x.n)}</button>`).join('')}
+$('#s_seg').addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b)return;const c=b.dataset.ss;sSeg=sSeg.indexOf(c)>=0?sSeg.filter(x=>x!==c):sSeg.concat([c]);pintaSSeg()});
+function preencheS(o){
+  $('#s_cliente').value=o.cliente||'';$('#s_data').value=o.data||iso(new Date());$('#s_hora').value=o.hora||'';
+  $('#s_fat').value=o.fat===''||o.fat==null?'':o.fat;$('#s_ent').value=o.entrega||'';
+  $('#s_socio').value=o.socio?'sim':'nao';$('#s_socioNome').value=o.socio_nome||'';
+  if(o.closer)$('#s_closer').value=o.closer;
+  if(o.sdr&&!$('#s_sdr').value)$('#s_sdr').value=o.sdr;
+  $('#s_obs').value=o.obs||'';sSeg=(o.seg||[]).slice();pintaSSeg();
+}
+let sTimer=null;
+$('#s_txt').addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(()=>{const t=$('#s_txt').value;if(t.trim()){preencheS(parseMsg(t));$('#s_msg').className='note';$('#s_msg').textContent='Confira os campos ao lado antes de lançar.'}},350)});
+try{const v=localStorage.getItem('reu_sdr_nome');if(v)$('#s_sdr').value=v}catch(_){}
+function limpaS(){$('#s_txt').value='';preencheS({data:iso(new Date())});$('#s_closer').value='';$('#s_msg').textContent=''}
+$('#s_limpar').addEventListener('click',limpaS);
+$('#sfrm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const sdr=$('#s_sdr').value.trim(),msg=$('#s_msg');
+  if(!sdr){msg.className='note err';msg.textContent='Coloque o seu nome (SDR) antes de lançar.';$('#s_sdr').focus();return}
+  const d={cliente:$('#s_cliente').value.trim(),data:$('#s_data').value,hora:$('#s_hora').value,seg:sSeg.slice(),
+    fat:$('#s_fat').value===''?'':Number($('#s_fat').value),entrega:$('#s_ent').value.trim(),socio:$('#s_socio').value==='sim',
+    socio_nome:$('#s_socio').value==='sim'?$('#s_socioNome').value.trim():'',closer:$('#s_closer').value.trim(),
+    status:'agendada',resultado:'',obs:$('#s_obs').value.trim(),sdr:sdr,remarcacoes:0,rem_de:''};
+  if(!d.cliente||!d.data||!d.hora){msg.className='note err';msg.textContent='Faltam cliente, data ou horário.';return}
+  const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  $('#s_lancar').disabled=true;
+  const ok=await salvar(id,d);
+  $('#s_lancar').disabled=false;
+  if(ok){try{localStorage.setItem('reu_sdr_nome',sdr)}catch(_){}
+    const dd=d.data.split('-').reverse().slice(0,2).join('/');
+    limpaS();msg.className='note ok';msg.textContent='Reunião de '+d.cliente+' lançada para '+dd+' às '+d.hora+'. Pode colar a próxima.';toast('Reunião lançada')}
+});
+function aplicaAba(){const sdr=location.hash==='#sdr';document.body.classList.toggle('sdr',sdr);
+  $('#aba-sdr').setAttribute('aria-current',sdr?'page':'false');$('#aba-lista').setAttribute('aria-current',sdr?'false':'page');
+  if(sdr){pintaSSeg();if(!$('#s_data').value)$('#s_data').value=iso(new Date())}}
+window.addEventListener('hashchange',aplicaAba);
 // ---------- navegação de datas ----------
 const mov=n=>{const[y,m,d]=dia.split('-').map(Number);dia=iso(new Date(y,m-1,d+n));render();carregar()};
 $('#prev').addEventListener('click',()=>mov(-1));$('#next').addEventListener('click',()=>mov(1));
@@ -620,6 +795,7 @@ window.addEventListener('scroll',()=>{if(tvOn()&&Date.now()>autoAte)manualAte=Da
 setInterval(()=>{if(!tvOn()||Date.now()<manualAte)return;if(selId){selId='';marcaSel(false)}focoProximas()},5000);
 relogio();
 document.body.classList.toggle('tv',tvOn());
+aplicaAba();
 if(tvOn())try{document.body.focus({preventScroll:true})}catch(_){}
 
 render();
