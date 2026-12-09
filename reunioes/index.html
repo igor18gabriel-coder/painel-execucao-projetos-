@@ -756,14 +756,15 @@ $('#sfrm').addEventListener('submit',async e=>{
 });
 // ---------- aba Resultados (dashboard) ----------
 const DCOR=[['venda','Venda','#2fbf6a'],['realizada','Realizada sem venda','#d7e3ff'],['desqualificado','Desqualificado','#b48cff'],['nao_veio','Não compareceu','#ff6b6b'],['remarcada','Remarcou sem call','#e8a317'],['remarcada_call','Remarcou em call','#7cc4ff'],['aberta','Sem marcação','transparent']];
-let dIni='',dFim='',dPreset='mes',dData=[],dLeads=[],dEtapas=null,dCloser='',dSdr='',dCarregando=false;
+const RES_INICIO='2026-12-09'; // Resultados contam a partir desta data
+let dIni='',dFim='',dPreset='tudo',dData=[],dLeads=[],dEtapas=null,dCloser='',dSdr='',dCarregando=false;
 function addDias(s,n){const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))}
 function presetRange(p){const h=iso(new Date()),t=new Date();
   if(p==='hoje')return[h,h];if(p==='ontem'){const o=addDias(h,-1);return[o,o]}
   if(p==='7d')return[addDias(h,-6),h];if(p==='30d')return[addDias(h,-29),h];
   if(p==='mes')return[iso(new Date(t.getFullYear(),t.getMonth(),1)),h];
   if(p==='mespass')return[iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0))];
-  if(p==='tudo')return['2026-11-01',h];return[dIni||h,dFim||h]}
+  if(p==='tudo')return[RES_INICIO,h];return[dIni||h,dFim||h]}
 function cat(r){if(r.status==='realizada')return r.resultado==='venda'?'venda':'realizada';if(r.status==='desqualificado'||r.status==='nao_veio'||r.status==='remarcada'||r.status==='remarcada_call')return r.status;return 'aberta'}
 function est(arr){const o={agenda:arr.length,venda:0,realizada:0,desqualificado:0,nao_veio:0,remarcada:0,remarcada_call:0,aberta:0,semres:0};
   const h=iso(new Date());arr.forEach(r=>{o[cat(r)]++;if((r.status==='realizada'&&!r.resultado)||(r.status==='agendada'&&r.data<h))o.semres++});
@@ -772,7 +773,9 @@ const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 const pctN=(a,b)=>b?a/b:0;
 async function carregaDash(){
   if(dCarregando)return;dCarregando=true;$('#dashsec').classList.add('carregando');
-  const[a,b]=dPreset==='custom'?[dIni,dFim]:presetRange(dPreset);dIni=a;dFim=b;$('#d_ini').value=a;$('#d_fim').value=b;
+  let[a,b]=dPreset==='custom'?[dIni,dFim]:presetRange(dPreset);if(a<RES_INICIO)a=RES_INICIO;if(b<a)b=a;dIni=a;dFim=b;$('#d_ini').value=a;$('#d_fim').value=b;
+  $('#d_ini').min=$('#d_fim').min=RES_INICIO;
+  document.querySelectorAll('#d_presets [data-p]').forEach(x=>{x.hidden=presetRange(x.dataset.p)[1]<RES_INICIO});
   try{
     const r=await api('reu_reunioes?select=id,cliente,data,hora,seg,fat,closer,sdr,status,resultado&data=gte.'+a+'&data=lte.'+b+'&order=data,hora&limit=5000');
     dData=Array.isArray(r)?r.map(x=>({...x,seg:Array.isArray(x.seg)?x.seg:[],fat:x.fat==null?null:Number(x.fat)})):[];
@@ -796,7 +799,7 @@ function renderDash(){
   const diasCom=dias.filter(d=>porDia[d]&&porDia[d].length);
   const diasMeta=diasCom.filter(d=>porDia[d].length>=metaDia).length;
   const filtroTxt=(dCloser?' · closer '+dCloser:'')+(dSdr?' · SDR '+dSdr:'');
-  $('#d_aviso').textContent='Período '+dIni.split('-').reverse().join('/')+' a '+dFim.split('-').reverse().join('/')+filtroTxt+' · '+o.agenda+' reuniões no período.';
+  $('#d_aviso').textContent=(dIni===RES_INICIO?'Resultados contados a partir de '+RES_INICIO.split('-').reverse().join('/')+' · ':'')+'Período '+dIni.split('-').reverse().join('/')+' a '+dFim.split('-').reverse().join('/')+filtroTxt+' · '+o.agenda+' reuniões no período.';
   const tiles=[
     ['Leads (Clint)',dCloser||dSdr?'—':String(leads),dCloser||dSdr?'sem filtro por closer/SDR':(leads?Math.round(o.agenda/leads*100)+' reuniões a cada 100 leads':'')],
     ['Não atenderam',semF?'—':String(naoAt),semF?'sem filtro por closer/SDR':(leadsU?pct(naoAtL,leadsU)+' dos '+leadsU+' leads que chegaram no período':'leads que passaram por Tentativa 2 / Sem resposta'),naoAt&&!semF?'alerta':''],
