@@ -756,7 +756,7 @@ $('#sfrm').addEventListener('submit',async e=>{
 });
 // ---------- aba Resultados (dashboard) ----------
 const DCOR=[['venda','Venda','#2fbf6a'],['realizada','Realizada sem venda','#d7e3ff'],['desqualificado','Desqualificado','#b48cff'],['nao_veio','Não compareceu','#ff6b6b'],['remarcada','Remarcou sem call','#e8a317'],['remarcada_call','Remarcou em call','#7cc4ff'],['aberta','Sem marcação','transparent']];
-const RES_INICIO='2026-12-09'; // Resultados contam a partir desta data
+const RES_INICIO='2026-12-01'; // Resultados contam a partir desta data
 let dIni='',dFim='',dPreset='tudo',dData=[],dLeads=[],dEtapas=null,dCloser='',dSdr='',dCarregando=false;
 function addDias(s,n){const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))}
 function presetRange(p){const h=iso(new Date()),t=new Date();
