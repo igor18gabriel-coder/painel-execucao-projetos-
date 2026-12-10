@@ -81,6 +81,8 @@ h1{font:800 clamp(22px,2.6vw,34px)/1.05 "Roboto Condensed",sans-serif;margin:0;t
 .box.remarcada{border-color:var(--rem);color:var(--rem);background:var(--remS);border-radius:50%}
 .box.remarcada_call{border-color:#7cc4ff;color:#7cc4ff;background:#0f3f7a;border-radius:50%;font-size:15px}
 .tag.remc{background:#0f3f7a;color:#9fd3ff}
+.tag.r2{background:#fff;color:#032d82;letter-spacing:.04em}
+.seg2 .r2b[aria-pressed="true"]{background:#fff;color:#032d82;border-color:#fff}
 .nm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:20px;line-height:1.2}
 .seg{display:inline-flex;gap:3px}
 .seg i{font:700 15px/1 "Roboto Condensed",sans-serif;font-style:normal;border:1.5px solid currentColor;border-radius:5px;padding:3px 6px}
@@ -322,7 +324,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
           <div><div class="lbl">Segmento</div><div class="segpick" id="s_seg"></div></div>
           <div class="g2"><label>Faturamento (R$ mil/mês)<input type="number" id="s_fat" min="0" step="0.1" inputmode="decimal"></label><label>Tempo de entrega<input type="text" id="s_ent" list="ents"></label></div>
           <div class="g2"><label>Tem sócio?<select id="s_socio"><option value="nao">Não</option><option value="sim">Sim</option></select></label><label>Nome do sócio<input type="text" id="s_socioNome" autocomplete="off"></label></div>
-          <label>Closer (se já souber)<input type="text" id="s_closer" list="closers" autocomplete="off"></label>
+          <div class="g2"><label>Closer (se já souber)<input type="text" id="s_closer" list="closers" autocomplete="off"></label><label>É R2 (remarcada antes)?<select id="s_r2"><option value="nao">Não</option><option value="sim">Sim, é R2</option></select></label></div>
           <label>Observação<textarea id="s_obs" rows="4"></textarea></label>
           <p class="note" id="s_msg" role="status"></p>
           <div class="sacts"><button type="button" class="btn" id="s_limpar">Limpar</button><button class="btn pri" id="s_lancar">Lançar reunião</button></div>
@@ -352,6 +354,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
     <div class="g2"><label>Closer responsável<input type="text" id="f_closer" list="closers" autocomplete="off"></label><label>SDR que marcou<input type="text" id="f_sdr" list="sdrs" autocomplete="off"></label></div>
     <div class="g2">
       <label>Status<select id="f_status"><option value="agendada">Agendada</option><option value="realizada">Realizada</option><option value="remarcada">Remarcada sem call (conta no-show)</option><option value="remarcada_call">Remarcada em call</option><option value="nao_veio">Não compareceu</option><option value="desqualificado">Desqualificado em call</option></select></label>
+      <label>R2 (já foi remarcada antes)?<select id="f_r2"><option value="nao">Não</option><option value="sim">Sim, é R2</option></select></label>
       <label>Resultado<select id="f_res"><option value="">Pendente</option><option value="venda">Deu venda</option><option value="sem_venda">Sem venda</option></select></label>
     </div>
     <label>Observação<textarea id="f_obs" placeholder="ex.: esposa vai participar"></textarea></label>
@@ -461,18 +464,19 @@ function rowHtml(r){
   else if(r.status==='desqualificado')tag='<span class="tag dq">Desqualificado em call</span>';
   else if(r.status==='remarcada')tag=`<span class="tag rem">Remarcada sem call${r.rem_de?' · era '+esc(r.rem_de):''}</span>`;
   else if(r.status==='remarcada_call')tag=`<span class="tag remc">Remarcada em call${r.rem_de?' · era '+esc(r.rem_de):''}</span>`;
+  if(r.r2)tag='<span class="tag r2" title="Reunião remarcada anteriormente">R2</span>'+tag;
   if(proxIds.has(r.id))tag='<span class="tag px">Próxima</span>'+tag;
   const id=esc(r.id);
   const stBtns=Object.entries(ST).map(([k,v])=>`<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${r.status===k}">${v}</button>`).join('');
   const resBtns=r.status==='realizada'?`<div class="seg2 res" role="group" aria-label="Deu venda?">${[['venda','Deu venda'],['sem_venda','Sem venda']].map(([k,v])=>`<button type="button" data-res="${k}" data-v="${k}" data-id="${id}" aria-pressed="${r.resultado===k}">${v}</button>`).join('')}</div>`:'';
-  const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['nao_veio','Não veio',r.status==='nao_veio'],['desqualificado','Desqualificado',r.status==='desqualificado'],['remarcar','Remarcou sem call',r.status==='remarcada'],['remcall','Remarcou em call',r.status==='remarcada_call'],['hora','Horário: '+(r.hora||'--:--'),false],['closer',r.closer?'Closer: '+r.closer:'Definir closer',false]]
+  const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['nao_veio','Não veio',r.status==='nao_veio'],['desqualificado','Desqualificado',r.status==='desqualificado'],['remarcar','Remarcou sem call',r.status==='remarcada'],['remcall','Remarcou em call',r.status==='remarcada_call'],['r2',r.r2?'R2 ✓':'Marcar R2',!!r.r2],['hora','Horário: '+(r.hora||'--:--'),false],['closer',r.closer?'Closer: '+r.closer:'Definir closer',false]]
     .map(([k,v,on])=>`<button type="button" data-tv="${k}" data-id="${id}" aria-pressed="${on}">${esc(v)}</button>`).join('');
   return `<article class="row ${esc(r.status)}${proxIds.has(r.id)?' prox':''}" data-id="${id}">
     <div class="hora">${esc(r.hora||'--:--')}</div>
     <div class="box ${bc}" aria-label="${esc(ST[r.status]||'')}">${bt}</div>
     <div><div class="nm">${esc(r.cliente)} ${seg} ${tag}</div>
       <div class="meta">${meta.join('')}</div>
-      <div class="ctrl"><div class="seg2" role="group" aria-label="Status">${stBtns}</div>${resBtns}</div>
+      <div class="ctrl"><div class="seg2" role="group" aria-label="Status">${stBtns}</div>${resBtns}<div class="seg2" role="group" aria-label="R2"><button type="button" class="r2b" data-r2 data-id="${id}" aria-pressed="${!!r.r2}" title="Marca que esta reunião já foi remarcada antes">R2</button></div></div>
       <div class="tvacts">${tvb}</div></div>
     <div class="cl"><small>Closer</small><b class="${r.closer?'':'vazio'}">${esc(r.closer||'Definir closer')}</b><br><button type="button" data-edit="${id}">Editar</button></div>
   </article>`;
@@ -480,7 +484,7 @@ function rowHtml(r){
 
 // ---------- banco (Supabase) ----------
 const SB='https://dqdlnywyiiuaeqvpkuek.supabase.co',KEY='sb_publishable_I0FQ1IXsOipjv14n1EXlaQ_oZrHVd7o';
-const CAMPOS=['id','cliente','data','hora','seg','fat','entrega','socio','socio_nome','closer','status','resultado','obs','remarcacoes','rem_de','sdr'];
+const CAMPOS=['id','cliente','data','hora','seg','fat','entrega','socio','socio_nome','closer','status','resultado','obs','remarcacoes','rem_de','sdr','r2'];
 async function api(path,body){
   const r=await fetch(SB+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}
@@ -563,6 +567,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.edit){abrir(t.dataset.edit);return}
   if(t.dataset.tv){selId=t.dataset.id;acaoTV(t.dataset.id,t.dataset.tv);return}
   const r=reunioes.find(x=>x.id===t.dataset.id);if(!r)return;
+  if(t.dataset.r2!==undefined){await salvar(r.id,{r2:!r.r2});return}
   if(t.dataset.st){
     const st=t.dataset.st;
     if(st==='remarcada'||st==='remarcada_call'){abrirRem(r,st);return}
@@ -582,7 +587,7 @@ function abrir(id){
   $('#dlgT').textContent=id?'Editar reunião':'Nova reunião';
   $('#f_cliente').value=r.cliente||'';$('#f_data').value=r.data||dia;$('#f_hora').value=r.hora||'';
   $('#f_fat').value=r.fat==null?'':r.fat;$('#f_ent').value=r.entrega||'';$('#f_socio').value=r.socio?'sim':'nao';$('#f_socioNome').value=r.socio_nome||'';
-  $('#f_closer').value=r.closer||'';$('#f_sdr').value=r.sdr||'';$('#f_status').value=r.status||'agendada';$('#f_res').value=r.resultado||'';$('#f_obs').value=r.obs||'';
+  $('#f_closer').value=r.closer||'';$('#f_sdr').value=r.sdr||'';$('#f_status').value=r.status||'agendada';$('#f_res').value=r.resultado||'';$('#f_obs').value=r.obs||'';$('#f_r2').value=r.r2?'sim':'nao';
   segSel=(r.seg||[]).slice();pintaSeg();$('#bdel').style.visibility=id?'visible':'hidden';
   $('#dlg').showModal();$('#f_cliente').focus();
 }
@@ -597,7 +602,7 @@ $('#frm').addEventListener('submit',async e=>{
   const d={cliente:$('#f_cliente').value.trim(),data:$('#f_data').value,hora:$('#f_hora').value,seg:segSel.slice(),
     fat:fatV===''?'':Number(fatV),entrega:$('#f_ent').value.trim(),socio:$('#f_socio').value==='sim',
     socio_nome:$('#f_socio').value==='sim'?$('#f_socioNome').value.trim():'',closer:$('#f_closer').value.trim(),sdr:$('#f_sdr').value.trim(),
-    status:st,resultado:st==='realizada'?$('#f_res').value:'',obs:$('#f_obs').value.trim()};
+    status:st,resultado:st==='realizada'?$('#f_res').value:'',obs:$('#f_obs').value.trim(),r2:$('#f_r2').value==='sim'};
   if(!d.cliente||!d.data||!d.hora)return;
   const novo=!editId,id=editId||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   if(novo)d.criadoEm=new Date().toISOString();
@@ -664,7 +669,7 @@ function lerSocio(linha,out){
   return false;
 }
 function parseMsg(texto){
-  const out={cliente:'',data:'',hora:'',seg:[],fat:'',entrega:'',socio:false,socio_nome:'',closer:'',sdr:'',obs:''};
+  const out={cliente:'',data:'',hora:'',seg:[],fat:'',entrega:'',socio:false,socio_nome:'',closer:'',sdr:'',obs:'',r2:/(^|[^a-z0-9$])r\s?2(?![0-9])/i.test(String(texto||''))};
   const obs=[];
   let bruto=String(texto||'');
   if(bruto.trim().split(/\r?\n/).length<=2&&(bruto.match(/,/g)||[]).length>=2)bruto=bruto.replace(/,\s*/g,'\n');
@@ -732,7 +737,7 @@ function preencheS(o){
   $('#s_socio').value=o.socio?'sim':'nao';$('#s_socioNome').value=o.socio_nome||'';
   if(o.closer)$('#s_closer').value=o.closer;
   if(o.sdr&&!$('#s_sdr').value)$('#s_sdr').value=o.sdr;
-  $('#s_obs').value=o.obs||'';sSeg=(o.seg||[]).slice();pintaSSeg();
+  $('#s_obs').value=o.obs||'';$('#s_r2').value=o.r2?'sim':'nao';sSeg=(o.seg||[]).slice();pintaSSeg();
 }
 let sTimer=null;
 $('#s_txt').addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(()=>{const t=$('#s_txt').value;if(t.trim()){preencheS(parseMsg(t));$('#s_msg').className='note';$('#s_msg').textContent='Confira os campos ao lado antes de lançar.'}},350)});
@@ -746,7 +751,7 @@ $('#sfrm').addEventListener('submit',async e=>{
   const d={cliente:$('#s_cliente').value.trim(),data:$('#s_data').value,hora:$('#s_hora').value,seg:sSeg.slice(),
     fat:$('#s_fat').value===''?'':Number($('#s_fat').value),entrega:$('#s_ent').value.trim(),socio:$('#s_socio').value==='sim',
     socio_nome:$('#s_socio').value==='sim'?$('#s_socioNome').value.trim():'',closer:$('#s_closer').value.trim(),
-    status:'agendada',resultado:'',obs:$('#s_obs').value.trim(),sdr:sdr,remarcacoes:0,rem_de:''};
+    status:'agendada',resultado:'',obs:$('#s_obs').value.trim(),sdr:sdr,remarcacoes:0,rem_de:'',r2:$('#s_r2').value==='sim'};
   if(!d.cliente||!d.data||!d.hora){msg.className='note err';msg.textContent='Faltam cliente, data ou horário.';return}
   const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   $('#s_lancar').disabled=true;
@@ -813,6 +818,7 @@ function renderDash(){
     ['Conversão',pct(o.venda,o.real),'vendas ÷ realizadas','hi'],
     ['No-show',pct(o.noshow,o.base),o.nao_veio+' não vieram + '+o.remarcada+' remarcaram sem call'],
     ['Remarcadas em call',String(o.remarcada_call),'fora do no-show e da conversão'],
+    (()=>{const z=arr.filter(x=>x.r2),zo=est(z);return['R2',String(z.length),z.length?zo.real+' realizadas · '+zo.venda+(zo.venda===1?' venda':' vendas'):'reuniões marcadas como R2','']})(),
     ['Desqualificados',String(o.desqualificado),pct(o.desqualificado,o.real+o.desqualificado)+' das calls · fora do no-show'],
     ['Meta diária ('+metaDia+')',diasCom.length?diasMeta+' de '+diasCom.length:'—','dias com a meta batida'],
     ['Sem resultado',String(o.semres),o.semres?'reuniões passadas para marcar':'tudo marcado',o.semres?'alerta':'']];
@@ -889,7 +895,7 @@ setInterval(()=>{if(!document.querySelector('dialog[open]'))carregar()},20000);
 setInterval(()=>{if(leads.dia===dia)carregarLeads()},10000);
 let manualAte=0;
 const PAUSA=120000; // depois de usar o controle, espera 2 min e volta para as próximas
-const TVA=['feita','venda','nao_veio','desqualificado','remarcar','remcall','hora','closer'];
+const TVA=['feita','venda','nao_veio','desqualificado','remarcar','remcall','r2','hora','closer'];
 const suave=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}catch(_){return 'auto'}};
 const posY=()=>window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;
 function rolaPara(y){try{window.scrollTo({top:y,behavior:suave()})}catch(_){try{window.scrollTo(0,y)}catch(__){}}}
@@ -903,6 +909,7 @@ async function acaoTV(id,a){
   const r=reunioes.find(x=>x.id===id);if(!r)return;let d,msg;
   if(a==='closer'){abrePick(r);return}
   if(a==='hora'){abrePick(r,'hora');return}
+  if(a==='r2'){if(await salvar(id,{r2:!r.r2}))toast(r.cliente+': '+(r.r2?'R2 desmarcada':'marcada como R2'));return}
   if(a==='feita'){d=r.status==='realizada'?{status:'agendada',resultado:''}:{status:'realizada'};msg=r.status==='realizada'?'Desmarcada':'Marcada como feita'}
   else if(a==='venda'){d=r.resultado==='venda'?{resultado:''}:{status:'realizada',resultado:'venda'};msg=r.resultado==='venda'?'Venda desmarcada':'Venda registrada'}
   else if(a==='desqualificado'){d=r.status==='desqualificado'?{status:'agendada'}:{status:'desqualificado',resultado:''};msg=r.status==='desqualificado'?'Desmarcada':'Marcada: desqualificado em call'}
