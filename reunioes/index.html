@@ -186,7 +186,7 @@ body.tv .abas,body.tv .sdrsec{display:none!important}
 .tvacts,.dica{display:none}
 body.tv{color-scheme:dark;font-size:1.84vh}
 body.tv .wrap{max-width:none}
-body.tv .dnav,body.tv .bar,body.tv .ctrl,body.tv .cl button,body.tv #aviso,body.tv .cl small{display:none}
+body.tv #dia,body.tv .bar,body.tv .ctrl,body.tv .cl button,body.tv #aviso,body.tv .cl small{display:none}
 body.tv .sair{display:block}
 body.tv .hdr{position:sticky;top:0;z-index:5;box-shadow:0 .6vh 1.2vh #0006}
 body.tv .hdr{background:var(--bg)}body.tv .logo{height:8vh}body.tv .brandrow{gap:1vw}body.tv .bt b{font-size:3.6vh}body.tv .bt span{font-size:1.7vh}body.tv .marca{margin-bottom:1vh;gap:1.6vw}body.tv .vsep{min-height:6vh}
@@ -194,6 +194,8 @@ body.tv .lema{font-size:1.5vh}body.tv .meta{min-width:15vw}body.tv .metadia .ml{
 body.tv .top{padding:1.4vh 2vw 1.2vh}
 body.tv .hd{margin:.37vh 0 .92vh;align-items:center}
 body.tv h1{font-size:2.8vh}
+body.tv .dnav{gap:.6vw}body.tv .dnav button{height:4.6vh;min-width:6vh;font-size:2.2vh;border-radius:1vh;padding:0 1.2vw}
+body.tv .dnav button:focus-visible{outline:.4vh solid var(--gold);outline-offset:.3vh}
 body.tv .kpis{gap:.8vw}body.tv .kpi{padding:1vh .8vw;gap:.5vh}
 body.tv .kpi.lead small,body.tv .kpi.naoat small{font-size:1.5vh}body.tv .kpi b{font-size:4.4vh}body.tv .kpi span{font-size:1.75vh}
 body.tv .band{padding:1.1vh 2vw 5.52vh}
@@ -387,7 +389,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
 <div class="toast" id="toast" role="status"></div>
 <button class="sair" id="sair">Sair do modo TV</button>
 <div id="pick" class="pick" role="dialog" aria-modal="true" aria-label="Escolher closer" hidden><div class="pbox"><div class="pt"></div><div class="pl"></div><div class="ph"><span class="phx">▲▼ escolhe · OK confirma · Voltar cancela</span> <button type="button" data-pkx>Cancelar</button></div></div></div>
-<div class="dica">Controle: ▲▼ escolhe a reunião · ◀▶ escolhe a ação (inclui Horário e Closer) · OK marca (OK de novo desfaz)<span id="dsom"> · Som dos leads: aperte OK uma vez para ativar</span><span id="dtecla"></span></div>
+<div class="dica">Controle: ◀▶ sem reunião escolhida troca o dia · ▲▼ escolhe a reunião · ◀▶ escolhe a ação (inclui Horário e Closer) · OK marca (OK de novo desfaz)<span id="dsom"> · Som dos leads: aperte OK uma vez para ativar</span><span id="dtecla"></span></div>
 
 <script>
 {
@@ -869,7 +871,7 @@ function aplicaAba(){const sdr=location.hash==='#sdr',dash=location.hash==='#das
   if(sdr){pintaSSeg();if(!$('#s_data').value)$('#s_data').value=iso(new Date())}}
 window.addEventListener('hashchange',aplicaAba);
 // ---------- navegação de datas ----------
-const mov=n=>{const[y,m,d]=dia.split('-').map(Number);dia=iso(new Date(y,m-1,d+n));render();carregar()};
+const mov=n=>{const[y,m,d]=dia.split('-').map(Number);dia=iso(new Date(y,m-1,d+n));selId='';render();carregar()};
 $('#prev').addEventListener('click',()=>mov(-1));$('#next').addEventListener('click',()=>mov(1));
 $('#hoje').addEventListener('click',()=>{dia=iso(new Date());render();carregar()});
 $('#dia').addEventListener('change',e=>{if(e.target.value){dia=e.target.value;render();carregar()}});
@@ -961,6 +963,9 @@ document.addEventListener('keydown',e=>{
   }
   else if((k==='ArrowLeft'||k==='Left'||c===37)&&selId){selBtn=(selBtn+TVA.length-1)%TVA.length;marcaSel(false)}
   else if((k==='ArrowRight'||k==='Right'||c===39)&&selId){selBtn=(selBtn+1)%TVA.length;marcaSel(false)}
+  // sem reunião selecionada: ◀ ▶ trocam o dia
+  else if(k==='ArrowLeft'||k==='Left'||c===37){mov(-1);rolaPara(0)}
+  else if(k==='ArrowRight'||k==='Right'||c===39){mov(1);rolaPara(0)}
   else if((k==='Enter'||c===13)&&selId){acaoTV(selId,TVA[selBtn])}
   else if(k==='PageDown'||k==='ChannelDown'||c===34||c===428){rolaPor(passo)}
   else if(k==='PageUp'||k==='ChannelUp'||c===33||c===427){rolaPor(-passo)}
@@ -985,7 +990,8 @@ let autoAte=0;
 const pausaManual=()=>{if(tvOn())manualAte=Date.now()+PAUSA};
 ['wheel','touchstart','pointerdown','mousedown'].forEach(ev=>window.addEventListener(ev,pausaManual,{passive:true,capture:true}));
 window.addEventListener('scroll',()=>{if(tvOn()&&Date.now()>autoAte)manualAte=Date.now()+PAUSA},{passive:true});
-setInterval(()=>{if(!tvOn()||Date.now()<manualAte)return;if(selId){selId='';marcaSel(false)}focoProximas()},5000);
+setInterval(()=>{if(!tvOn()||Date.now()<manualAte)return;if(selId){selId='';marcaSel(false)}
+  if(dia!==iso(new Date())){dia=iso(new Date());render();carregar();return}focoProximas()},5000);
 relogio();
 document.body.classList.toggle('tv',tvOn());
 aplicaAba();
