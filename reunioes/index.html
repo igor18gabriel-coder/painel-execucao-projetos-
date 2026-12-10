@@ -809,7 +809,7 @@ function renderDash(){
     ['Reuniões marcadas',String(o.agenda),diasCom.length?'média de '+(o.agenda/diasCom.length).toFixed(1).replace('.',',')+' por dia':''],
     ['Comparecimento',pct(o.comp,o.base),o.comp+' de '+o.base+' com resultado'],
     ['Realizadas',String(o.real),o.realizada+' sem venda ou pendentes'],
-    ['Vendas',String(o.venda),'conversão total '+pct(o.venda,o.efet)+' das marcadas','hi'],
+    ['Vendas',String(o.venda),semF?'conversão sobre leads só sem filtro de closer/SDR':(leads?pct(o.venda,leads)+' de conversão sobre o total de '+leads+' leads':'conversão sobre leads: sem leads no período'),'hi'],
     ['Conversão',pct(o.venda,o.real),'vendas ÷ realizadas','hi'],
     ['No-show',pct(o.noshow,o.base),o.nao_veio+' não vieram + '+o.remarcada+' remarcaram sem call'],
     ['Remarcadas em call',String(o.remarcada_call),'fora do no-show e da conversão'],
