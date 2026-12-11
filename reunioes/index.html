@@ -214,6 +214,7 @@ body.tv .box.venda{border-color:var(--ok)}body.tv .box.nao_veio{border-color:var
 body.tv .nm{font-size:2.48vh;gap:.6vw}
 body.tv .seg i{font-size:1.66vh;padding:.28vh .46vh}
 body.tv .tag{font-size:1.47vh;padding:.18vh .64vh}
+body.tv .tag.venda,body.tv .tag.sem,body.tv .tag.pend{font-size:2vh;padding:.3vh 1vh}
 body.tv .meta{font-size:1.7vh;margin-top:.18vh;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;gap:0 1.2vw}
 body.tv .cl b{font-size:2.58vh}
 body.tv .row.sel{outline:.37vh solid var(--gold);outline-offset:.28vh}
@@ -410,7 +411,7 @@ const segNome=c=>(segs.find(s=>s.c===c)||{}).n||c;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
 
 function boxOf(r){
-  if(r.status==='realizada')return r.resultado==='venda'?['venda','✓']:['realizada','✓'];
+  if(r.status==='realizada')return r.resultado==='venda'?['venda','$']:['realizada','✓'];
   if(r.status==='nao_veio')return['nao_veio','✗'];
   if(r.status==='desqualificado')return['desqualificado','⊘'];
   if(r.status==='remarcada')return['remarcada','R'];
@@ -459,7 +460,7 @@ function rowHtml(r){
   if(r.sdr)meta.push(`<span>SDR <b>${esc(r.sdr)}</b></span>`);
   if(r.obs)meta.push(`<span>${esc(r.obs)}</span>`);
   let tag='';
-  if(r.status==='realizada')tag=r.resultado==='venda'?'<span class="tag venda">Venda</span>':r.resultado==='sem_venda'?'<span class="tag sem">Sem venda</span>':'<span class="tag pend">Resultado pendente</span>';
+  if(r.status==='realizada')tag=r.resultado==='venda'?'<span class="tag venda">Venda</span>':r.resultado==='sem_venda'?'<span class="tag sem">Sem venda</span>':'<span class="tag pend">Feita · falta dizer se vendeu</span>';
   else if(r.status==='nao_veio')tag='<span class="tag nv">Não compareceu</span>';
   else if(r.status==='desqualificado')tag='<span class="tag dq">Desqualificado em call</span>';
   else if(r.status==='remarcada')tag=`<span class="tag rem">Remarcada sem call${r.rem_de?' · era '+esc(r.rem_de):''}</span>`;
@@ -469,7 +470,7 @@ function rowHtml(r){
   const id=esc(r.id);
   const stBtns=Object.entries(ST).map(([k,v])=>`<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${r.status===k}">${v}</button>`).join('');
   const resBtns=r.status==='realizada'?`<div class="seg2 res" role="group" aria-label="Deu venda?">${[['venda','Deu venda'],['sem_venda','Sem venda']].map(([k,v])=>`<button type="button" data-res="${k}" data-v="${k}" data-id="${id}" aria-pressed="${r.resultado===k}">${v}</button>`).join('')}</div>`:'';
-  const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['nao_veio','Não veio',r.status==='nao_veio'],['desqualificado','Desqualificado',r.status==='desqualificado'],['remarcar','Remarcou sem call',r.status==='remarcada'],['remcall','Remarcou em call',r.status==='remarcada_call'],['r2',r.r2?'R2 ✓':'Marcar R2',!!r.r2],['hora','Horário: '+(r.hora||'--:--'),false],['closer',r.closer?'Closer: '+r.closer:'Definir closer',false]]
+  const tvb=[['feita','Feita',r.status==='realizada'],['venda','Deu venda',r.resultado==='venda'],['semvenda','Sem venda',r.resultado==='sem_venda'],['nao_veio','Não veio',r.status==='nao_veio'],['desqualificado','Desqualificado',r.status==='desqualificado'],['remarcar','Remarcou sem call',r.status==='remarcada'],['remcall','Remarcou em call',r.status==='remarcada_call'],['r2',r.r2?'R2 ✓':'Marcar R2',!!r.r2],['hora','Horário: '+(r.hora||'--:--'),false],['closer',r.closer?'Closer: '+r.closer:'Definir closer',false]]
     .map(([k,v,on])=>`<button type="button" data-tv="${k}" data-id="${id}" aria-pressed="${on}">${esc(v)}</button>`).join('');
   return `<article class="row ${esc(r.status)}${proxIds.has(r.id)?' prox':''}" data-id="${id}">
     <div class="hora">${esc(r.hora||'--:--')}</div>
@@ -904,7 +905,7 @@ setInterval(()=>{if(!document.querySelector('dialog[open]'))carregar()},20000);
 setInterval(()=>{if(leads.dia===dia)carregarLeads()},10000);
 let manualAte=0;
 const PAUSA=120000; // depois de usar o controle, espera 2 min e volta para as próximas
-const TVA=['feita','venda','nao_veio','desqualificado','remarcar','remcall','r2','hora','closer'];
+const TVA=['feita','venda','semvenda','nao_veio','desqualificado','remarcar','remcall','r2','hora','closer'];
 const suave=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}catch(_){return 'auto'}};
 const posY=()=>window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;
 function rolaPara(y){try{window.scrollTo({top:y,behavior:suave()})}catch(_){try{window.scrollTo(0,y)}catch(__){}}}
@@ -920,7 +921,8 @@ async function acaoTV(id,a){
   if(a==='hora'){abrePick(r,'hora');return}
   if(a==='r2'){if(await salvar(id,{r2:!r.r2}))toast(r.cliente+': '+(r.r2?'R2 desmarcada':'marcada como R2'));return}
   if(a==='feita'){d=r.status==='realizada'?{status:'agendada',resultado:''}:{status:'realizada'};msg=r.status==='realizada'?'Desmarcada':'Marcada como feita'}
-  else if(a==='venda'){d=r.resultado==='venda'?{resultado:''}:{status:'realizada',resultado:'venda'};msg=r.resultado==='venda'?'Venda desmarcada':'Venda registrada'}
+  else if(a==='venda'){d=r.resultado==='venda'?{resultado:''}:{status:'realizada',resultado:'venda'};msg=r.resultado==='venda'?'Venda desmarcada':'Feita, com venda'}
+  else if(a==='semvenda'){d=r.resultado==='sem_venda'?{resultado:''}:{status:'realizada',resultado:'sem_venda'};msg=r.resultado==='sem_venda'?'Resultado desmarcado':'Feita, sem venda'}
   else if(a==='desqualificado'){d=r.status==='desqualificado'?{status:'agendada'}:{status:'desqualificado',resultado:''};msg=r.status==='desqualificado'?'Desmarcada':'Marcada: desqualificado em call'}
   else if(a==='nao_veio'){d=r.status==='nao_veio'?{status:'agendada'}:{status:'nao_veio',resultado:''};msg=r.status==='nao_veio'?'Desmarcada':'Marcada: não veio'}
   else if(a==='remarcar'){d=r.status==='remarcada'?{status:'agendada'}:{status:'remarcada',resultado:'',remarcacoes:(Number(r.remarcacoes)||0)+1};msg=r.status==='remarcada'?'Desmarcada':'Remarcou sem call (no-show)'}
