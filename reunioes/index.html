@@ -370,7 +370,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
       <label>Nova data<input type="date" id="r_data"></label>
       <label>Novo horário<input type="time" id="r_hora" step="300"></label>
     </div>
-    <p class="note" style="margin:0">Se ainda não há novo horário, deixe como está: a reunião fica marcada com R no mesmo lugar.</p>
+    <p class="note" style="margin:0">O status de remarcada fica neste dia. Com nova data, o painel cria a próxima reunião no dia escolhido, sem status e marcada como R2. Se ainda não há nova data, deixe como está.</p>
   </div>
   <div class="df"><span></span><div><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Remarcar</button></div></div>
 </form></dialog>
@@ -615,9 +615,18 @@ function abrirRem(r,tipo){remTipo=tipo||'remarcada';$('#dlgR .dh').textContent=r
 $('#frmR').addEventListener('submit',async e=>{
   e.preventDefault();const r=reunioes.find(x=>x.id===remId);if(!r)return;
   const nd=$('#r_data').value||r.data,nh=$('#r_hora').value||r.hora,mudou=nd!==r.data||nh!==r.hora;
-  const d={status:remTipo,resultado:'',remarcacoes:(Number(r.remarcacoes)||0)+(mudou||r.status!==remTipo?1:0)};
-  if(mudou){d.data=nd;d.hora=nh;d.rem_de=r.data.split('-').reverse().slice(0,2).join('/')+' '+r.hora}
-  if(await salvar(r.id,d)){$('#dlgR').close();if(mudou&&nd!==dia){toast('Remarcada para '+nd.split('-').reverse().slice(0,2).join('/')+' '+nh)}else toast(remTipo==='remarcada_call'?'Marcada: remarcada em call':'Marcada: remarcada sem call')}
+  const nRem=(Number(r.remarcacoes)||0)+1;
+  // 1) a reunião original fica no dia dela, com o status de remarcada
+  if(!await salvar(r.id,{status:remTipo,resultado:'',remarcacoes:nRem}))return;
+  if(mudou){
+    // 2) nova reunião no dia escolhido: sem status, marcada como R2
+    const novo={cliente:r.cliente,data:nd,hora:nh,seg:(r.seg||[]).slice(),fat:r.fat,entrega:r.entrega||'',socio:!!r.socio,socio_nome:r.socio_nome||'',
+      closer:r.closer||'',sdr:r.sdr||'',obs:r.obs||'',status:'agendada',resultado:'',remarcacoes:nRem,r2:true,
+      rem_de:r.data.split('-').reverse().slice(0,2).join('/')+' '+r.hora};
+    const nid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    if(!await salvar(nid,novo))return;
+    $('#dlgR').close();toast((remTipo==='remarcada_call'?'Remarcou em call':'Remarcou sem call')+' · R2 criada para '+nd.split('-').reverse().slice(0,2).join('/')+' '+nh);
+  }else{$('#dlgR').close();toast(remTipo==='remarcada_call'?'Marcada: remarcada em call':'Marcada: remarcada sem call')}
 });
 
 // ---------- segmentos ----------
