@@ -82,6 +82,7 @@ h1{font:800 clamp(22px,2.6vw,34px)/1.05 "Roboto Condensed",sans-serif;margin:0;t
 .box.remarcada_call{border-color:#7cc4ff;color:#7cc4ff;background:#0f3f7a;border-radius:50%;font-size:15px}
 .tag.remc{background:#0f3f7a;color:#9fd3ff}
 .tag.r2{background:#fff;color:#032d82;letter-spacing:.04em}
+.tag.r3{background:var(--gold);color:var(--goldtx);letter-spacing:.04em}
 .seg2 .r2b[aria-pressed="true"]{background:#fff;color:#032d82;border-color:#fff}
 .nm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:20px;line-height:1.2}
 .seg{display:inline-flex;gap:3px}
@@ -355,7 +356,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
     <div class="g2"><label>Closer responsável<input type="text" id="f_closer" list="closers" autocomplete="off"></label><label>SDR que marcou<input type="text" id="f_sdr" list="sdrs" autocomplete="off"></label></div>
     <div class="g2">
       <label>Status<select id="f_status"><option value="agendada">Agendada</option><option value="realizada">Realizada</option><option value="remarcada">Remarcada sem call (conta no-show)</option><option value="remarcada_call">Remarcada em call</option><option value="nao_veio">Não compareceu</option><option value="desqualificado">Desqualificado em call</option></select></label>
-      <label>R2 (já foi remarcada antes)?<select id="f_r2"><option value="nao">Não</option><option value="sim">Sim, é R2</option></select></label>
+      <label>Qual reunião?<select id="f_r2"><option value="nao">1ª reunião</option><option value="sim">R2 (proposta/objeções)</option><option value="r3">R3 (fechamento)</option></select></label>
       <label>Resultado<select id="f_res"><option value="">Pendente</option><option value="venda">Deu venda</option><option value="sem_venda">Sem venda</option></select></label>
     </div>
     <label>Observação<textarea id="f_obs" placeholder="ex.: esposa vai participar"></textarea></label>
@@ -371,7 +372,7 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
       <label>Nova data<input type="date" id="r_data"></label>
       <label>Novo horário<input type="time" id="r_hora" step="300"></label>
     </div>
-    <p class="note" style="margin:0">O status de remarcada fica neste dia. Com nova data, o painel cria a próxima reunião no dia escolhido, sem status e marcada como R2. Se ainda não há nova data, deixe como está.</p>
+    <p class="note" style="margin:0">O status de remarcada fica neste dia. Com nova data, o painel cria a próxima reunião no dia escolhido, sem status. Se ainda não há nova data, deixe como está.</p>
   </div>
   <div class="df"><span></span><div><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Remarcar</button></div></div>
 </form></dialog>
@@ -465,7 +466,8 @@ function rowHtml(r){
   else if(r.status==='desqualificado')tag='<span class="tag dq">Desqualificado em call</span>';
   else if(r.status==='remarcada')tag=`<span class="tag rem">Remarcada sem call${r.rem_de?' · era '+esc(r.rem_de):''}</span>`;
   else if(r.status==='remarcada_call')tag=`<span class="tag remc">Remarcada em call${r.rem_de?' · era '+esc(r.rem_de):''}</span>`;
-  if(r.r2)tag='<span class="tag r2" title="Reunião remarcada anteriormente">R2</span>'+tag;
+  if(r.r3)tag='<span class="tag r3" title="Reunião 3 (fechamento)">R3</span>'+tag;
+  else if(r.r2)tag='<span class="tag r2" title="Reunião 2 (proposta/objeções)">R2</span>'+tag;
   if(proxIds.has(r.id))tag='<span class="tag px">Próxima</span>'+tag;
   const id=esc(r.id);
   const stBtns=Object.entries(ST).map(([k,v])=>`<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${r.status===k}">${v}</button>`).join('');
@@ -477,7 +479,7 @@ function rowHtml(r){
     <div class="box ${bc}" aria-label="${esc(ST[r.status]||'')}">${bt}</div>
     <div><div class="nm">${esc(r.cliente)} ${seg} ${tag}</div>
       <div class="meta">${meta.join('')}</div>
-      <div class="ctrl"><div class="seg2" role="group" aria-label="Status">${stBtns}</div>${resBtns}<div class="seg2" role="group" aria-label="R2"><button type="button" class="r2b" data-r2 data-id="${id}" aria-pressed="${!!r.r2}" title="Marca que esta reunião já foi remarcada antes">R2</button></div></div>
+      <div class="ctrl"><div class="seg2" role="group" aria-label="Status">${stBtns}</div>${resBtns}<div class="seg2" role="group" aria-label="R2"><button type="button" class="r2b" data-r2 data-id="${id}" aria-pressed="${!!r.r2}" title="Reunião 2 (proposta/objeções)">R2</button></div></div>
       <div class="tvacts">${tvb}</div></div>
     <div class="cl"><small>Closer</small><b class="${r.closer?'':'vazio'}">${esc(r.closer||'Definir closer')}</b><br><button type="button" data-edit="${id}">Editar</button></div>
   </article>`;
@@ -485,7 +487,7 @@ function rowHtml(r){
 
 // ---------- banco (Supabase) ----------
 const SB='https://dqdlnywyiiuaeqvpkuek.supabase.co',KEY='sb_publishable_I0FQ1IXsOipjv14n1EXlaQ_oZrHVd7o';
-const CAMPOS=['id','cliente','data','hora','seg','fat','entrega','socio','socio_nome','closer','status','resultado','obs','remarcacoes','rem_de','sdr','r2'];
+const CAMPOS=['id','cliente','data','hora','seg','fat','entrega','socio','socio_nome','closer','status','resultado','obs','remarcacoes','rem_de','sdr','r2','r3'];
 async function api(path,body){
   const r=await fetch(SB+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}
@@ -568,7 +570,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.edit){abrir(t.dataset.edit);return}
   if(t.dataset.tv){selId=t.dataset.id;acaoTV(t.dataset.id,t.dataset.tv);return}
   const r=reunioes.find(x=>x.id===t.dataset.id);if(!r)return;
-  if(t.dataset.r2!==undefined){await salvar(r.id,{r2:!r.r2});return}
+  if(t.dataset.r2!==undefined){await salvar(r.id,r.r2?{r2:false}:{r2:true,r3:false});return}
   if(t.dataset.st){
     const st=t.dataset.st;
     if(st==='remarcada'||st==='remarcada_call'){abrirRem(r,st);return}
@@ -588,7 +590,7 @@ function abrir(id){
   $('#dlgT').textContent=id?'Editar reunião':'Nova reunião';
   $('#f_cliente').value=r.cliente||'';$('#f_data').value=r.data||dia;$('#f_hora').value=r.hora||'';
   $('#f_fat').value=r.fat==null?'':r.fat;$('#f_ent').value=r.entrega||'';$('#f_socio').value=r.socio?'sim':'nao';$('#f_socioNome').value=r.socio_nome||'';
-  $('#f_closer').value=r.closer||'';$('#f_sdr').value=r.sdr||'';$('#f_status').value=r.status||'agendada';$('#f_res').value=r.resultado||'';$('#f_obs').value=r.obs||'';$('#f_r2').value=r.r2?'sim':'nao';
+  $('#f_closer').value=r.closer||'';$('#f_sdr').value=r.sdr||'';$('#f_status').value=r.status||'agendada';$('#f_res').value=r.resultado||'';$('#f_obs').value=r.obs||'';$('#f_r2').value=r.r3?'r3':r.r2?'sim':'nao';
   segSel=(r.seg||[]).slice();pintaSeg();$('#bdel').style.visibility=id?'visible':'hidden';
   $('#dlg').showModal();$('#f_cliente').focus();
 }
@@ -603,7 +605,7 @@ $('#frm').addEventListener('submit',async e=>{
   const d={cliente:$('#f_cliente').value.trim(),data:$('#f_data').value,hora:$('#f_hora').value,seg:segSel.slice(),
     fat:fatV===''?'':Number(fatV),entrega:$('#f_ent').value.trim(),socio:$('#f_socio').value==='sim',
     socio_nome:$('#f_socio').value==='sim'?$('#f_socioNome').value.trim():'',closer:$('#f_closer').value.trim(),sdr:$('#f_sdr').value.trim(),
-    status:st,resultado:st==='realizada'?$('#f_res').value:'',obs:$('#f_obs').value.trim(),r2:$('#f_r2').value==='sim'};
+    status:st,resultado:st==='realizada'?$('#f_res').value:'',obs:$('#f_obs').value.trim(),r2:$('#f_r2').value==='sim',r3:$('#f_r2').value==='r3'};
   if(!d.cliente||!d.data||!d.hora)return;
   const novo=!editId,id=editId||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   if(novo)d.criadoEm=new Date().toISOString();
@@ -622,11 +624,11 @@ $('#frmR').addEventListener('submit',async e=>{
   if(mudou){
     // 2) nova reunião no dia escolhido: sem status, marcada como R2
     const novo={cliente:r.cliente,data:nd,hora:nh,seg:(r.seg||[]).slice(),fat:r.fat,entrega:r.entrega||'',socio:!!r.socio,socio_nome:r.socio_nome||'',
-      closer:r.closer||'',sdr:r.sdr||'',obs:r.obs||'',status:'agendada',resultado:'',remarcacoes:nRem,r2:true,
+      closer:r.closer||'',sdr:r.sdr||'',obs:r.obs||'',status:'agendada',resultado:'',remarcacoes:nRem,r2:!!r.r2,r3:!!r.r3,
       rem_de:r.data.split('-').reverse().slice(0,2).join('/')+' '+r.hora};
     const nid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     if(!await salvar(nid,novo))return;
-    $('#dlgR').close();toast((remTipo==='remarcada_call'?'Remarcou em call':'Remarcou sem call')+' · R2 criada para '+nd.split('-').reverse().slice(0,2).join('/')+' '+nh);
+    $('#dlgR').close();toast((remTipo==='remarcada_call'?'Remarcou em call':'Remarcou sem call')+' · nova reunião criada para '+nd.split('-').reverse().slice(0,2).join('/')+' '+nh);
   }else{$('#dlgR').close();toast(remTipo==='remarcada_call'?'Marcada: remarcada em call':'Marcada: remarcada sem call')}
 });
 
@@ -828,7 +830,8 @@ function renderDash(){
     ['Conversão',pct(o.venda,o.real),'vendas ÷ realizadas','hi'],
     ['No-show',pct(o.noshow,o.base),o.nao_veio+' não vieram + '+o.remarcada+' remarcaram sem call'],
     ['Remarcadas em call',String(o.remarcada_call),'fora do no-show e da conversão'],
-    (()=>{const z=arr.filter(x=>x.r2),zo=est(z);return['R2',String(z.length),z.length?zo.real+' realizadas · '+zo.venda+(zo.venda===1?' venda':' vendas'):'reuniões marcadas como R2','']})(),
+    (()=>{const z=arr.filter(x=>x.r2&&!x.r3),zo=est(z);return['R2',String(z.length),z.length?zo.real+' realizadas · '+zo.venda+(zo.venda===1?' venda':' vendas'):'Reunião 2 (proposta/objeções)','']})(),
+    (()=>{const z=arr.filter(x=>x.r3),zo=est(z);return['R3',String(z.length),z.length?zo.real+' realizadas · '+zo.venda+(zo.venda===1?' venda':' vendas'):'Reunião 3 (fechamento)','']})(),
     ['Desqualificados',String(o.desqualificado),pct(o.desqualificado,o.real+o.desqualificado)+' das calls · fora do no-show'],
     ['Meta diária ('+metaDia+')',diasCom.length?diasMeta+' de '+diasCom.length:'—','dias com a meta batida'],
     ['Sem resultado',String(o.semres),o.semres?'reuniões passadas para marcar':'tudo marcado',o.semres?'alerta':'']];
@@ -919,7 +922,7 @@ async function acaoTV(id,a){
   const r=reunioes.find(x=>x.id===id);if(!r)return;let d,msg;
   if(a==='closer'){abrePick(r);return}
   if(a==='hora'){abrePick(r,'hora');return}
-  if(a==='r2'){if(await salvar(id,{r2:!r.r2}))toast(r.cliente+': '+(r.r2?'R2 desmarcada':'marcada como R2'));return}
+  if(a==='r2'){if(await salvar(id,r.r2?{r2:false}:{r2:true,r3:false}))toast(r.cliente+': '+(r.r2?'R2 desmarcada':'marcada como R2'));return}
   if(a==='feita'){d=r.status==='realizada'?{status:'agendada',resultado:''}:{status:'realizada'};msg=r.status==='realizada'?'Desmarcada':'Marcada como feita'}
   else if(a==='venda'){d=r.resultado==='venda'?{resultado:''}:{status:'realizada',resultado:'venda'};msg=r.resultado==='venda'?'Venda desmarcada':'Feita, com venda'}
   else if(a==='semvenda'){d=r.resultado==='sem_venda'?{resultado:''}:{status:'realizada',resultado:'sem_venda'};msg=r.resultado==='sem_venda'?'Resultado desmarcado':'Feita, sem venda'}
