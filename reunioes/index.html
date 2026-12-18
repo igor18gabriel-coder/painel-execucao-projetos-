@@ -527,7 +527,7 @@ function render(){
   if(filtro&&!clsDia.includes(filtro))filtro='';
   $('#fcloser').innerHTML=['',...clsDia].map(c=>`<button class="chip" data-f="${esc(c)}" aria-pressed="${filtro===c}">${c?esc(c)+' · '+doDia.filter(r=>(r.closer||'Sem closer')===c).length:'Todos'}</button>`).join('');
   // lista
-  const vis=doDia.filter(r=>!filtro||(r.closer||'Sem closer')===filtro).sort((a,b)=>(a.hora||'').localeCompare(b.hora||'')||(a.cliente||'').localeCompare(b.cliente||''));
+  const vis=doDia.filter(r=>!r.oculto&&(!filtro||(r.closer||'Sem closer')===filtro)).sort((a,b)=>(a.hora||'').localeCompare(b.hora||'')||(a.cliente||'').localeCompare(b.cliente||''));
   proxId='';proxIds=new Set();
   if(dia===iso(new Date())){const a=new Date(Date.now()-30*60000),lim=pad(a.getHours())+':'+pad(a.getMinutes());const p=vis.find(r=>r.status==='agendada'&&(r.hora||'')>=lim);
     if(p){proxId=p.id;vis.forEach(r=>{if(r.status==='agendada'&&r.hora===p.hora)proxIds.add(r.id)})}}
@@ -649,7 +649,8 @@ async function carregar(){
   if(carregando)return;carregando=true;
   try{
     const d=await api('reu_reunioes?select=*&data=eq.'+encodeURIComponent(dia)+'&order=hora');
-    reunioes=Array.isArray(d)?d.map(r=>({...r,seg:Array.isArray(r.seg)?r.seg:[],fat:r.fat==null?'':Number(r.fat)})):[];
+    // card que saiu das etapas de reunião no Clint some da tela; se já tinha status (não veio, desqualificado...) continua contando nos números
+    reunioes=Array.isArray(d)?d.filter(r=>!(r.oculto&&r.status==='agendada')).map(r=>({...r,seg:Array.isArray(r.seg)?r.seg:[],fat:r.fat==null?'':Number(r.fat)})):[];
     const h=new Date();$('#aviso').textContent='Atualizado às '+pad(h.getHours())+':'+pad(h.getMinutes())+' · atualiza sozinho a cada 20 s · clique na reunião para marcar o resultado, o horário ou o closer.';
     render();carregarLeads();
   }catch(e){$('#aviso').textContent='Sem conexão com o banco agora. Tentando de novo…'}
@@ -926,8 +927,8 @@ async function carregaDash(){
   $('#d_ini').min=$('#d_fim').min=RES_INICIO;
   document.querySelectorAll('#d_presets [data-p]').forEach(x=>{x.hidden=presetRange(x.dataset.p)[1]<RES_INICIO});
   try{
-    const r=await api('reu_reunioes?select=id,cliente,data,hora,seg,fat,closer,sdr,status,resultado&data=gte.'+a+'&data=lte.'+b+'&order=data,hora&limit=5000');
-    dData=Array.isArray(r)?r.map(x=>({...x,seg:Array.isArray(x.seg)?x.seg:[],fat:x.fat==null?null:Number(x.fat)})):[];
+    const r=await api('reu_reunioes?select=id,cliente,data,hora,seg,fat,closer,sdr,status,resultado,r2,r3,oculto&data=gte.'+a+'&data=lte.'+b+'&order=data,hora&limit=5000');
+    dData=Array.isArray(r)?r.filter(x=>!(x.oculto&&x.status==='agendada')).map(x=>({...x,seg:Array.isArray(x.seg)?x.seg:[],fat:x.fat==null?null:Number(x.fat)})):[];
     try{const l=await api('rpc/reu_leads_periodo',{p_ini:a,p_fim:b});dLeads=Array.isArray(l)?l:[]}catch(_){dLeads=[]}
     try{dEtapas=await api('rpc/reu_etapas_periodo',{p_ini:a,p_fim:b})}catch(_){dEtapas=null}
     renderDash();
