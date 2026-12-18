@@ -1182,7 +1182,7 @@ async function escolhePick(k){
 }
 $('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b){escolhePick(Number(b.dataset.pk));return}if(e.target.closest('[data-pkx]')||e.target===e.currentTarget)fechaPick()});
 // ---------- agendas dos closers (Google Agenda, lidas pelo script da conta closer 1) ----------
-const AGENDA_URL='';
+const AGENDA_URL='https://script.google.com/macros/s/AKfycbzE7KWtkHgs6EyyMrd2f4fauTgkt0Y_5RJu5nJqkMGE5lwRi1JTvDAyyWFMBWEFQUv2/exec';
 const AG_N=3;
 let agOn=false,agVis=0,agDia=iso(new Date()),agI=1,agDados={},agTimer=null,agMsg='';
 const agBts=()=>[...document.querySelectorAll('#agbar [data-ag]')];
