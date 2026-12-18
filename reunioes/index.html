@@ -1186,7 +1186,9 @@ const pausaManual=()=>{if(tvOn())manualAte=Date.now()+PAUSA};
 ['wheel','touchstart','pointerdown','mousedown'].forEach(ev=>window.addEventListener(ev,pausaManual,{passive:true,capture:true}));
 window.addEventListener('scroll',()=>{if(tvOn()&&Date.now()>autoAte)manualAte=Date.now()+PAUSA},{passive:true});
 setInterval(()=>{if(!tvOn()||Date.now()<manualAte)return;if(acts)fechaActs();if(selId||hdrSel>=0){selId='';hdrSel=-1;marcaSel(false)}
-  if(dia!==iso(new Date())){dia=iso(new Date());render();carregar();return}focoProximas()},5000);
+  // não volta sozinho para hoje: quem navegou para outro dia volta quando quiser (só acompanha a virada da meia-noite)
+  const hj=iso(new Date());if(dia===hojeVisto&&hj!==hojeVisto){dia=hj;render();carregar()}hojeVisto=hj;if(dia!==hj)return;focoProximas()},5000);
+let hojeVisto=iso(new Date());
 relogio();
 document.body.classList.toggle('tv',tvOn());poeNav();
 aplicaAba();
