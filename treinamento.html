@@ -571,7 +571,8 @@ function paintMat(){
      '<div class="row"><input class="f grow" id="mVLink" type="url" inputmode="url" placeholder="Ou cole o link do YouTube, Vimeo ou Google Drive" aria-label="Link do vídeo"><input class="f" id="mVName" placeholder="Título do vídeo (opcional)" aria-label="Título do vídeo"><button class="btn" type="button" id="mVAdd">Adicionar link</button></div>'+
      '<span class="hint">Vídeos com mais de 50 MB: suba no YouTube como “Não listado” (ou no Google Drive, compartilhado para “Qualquer pessoa com o link”) e cole o link aqui.</span></div>':"")+
    '<hr><h4 class="secttl">Arquivos do treinamento</h4><div class="files" id="mFiles"></div>'+
-   (canWrite?'<div class="row"><label class="btn">Anexar arquivo<input type="file" id="mUp" hidden multiple></label><span class="hint" id="mUpMsg">PDF, Word, PowerPoint, Excel ou imagem, até 50 MB.</span></div>':"")+
+   (canWrite?'<div class="row"><label class="btn">Anexar arquivo<input type="file" id="mUp" hidden multiple></label><span class="hint" id="mUpMsg">PDF, Word, PowerPoint, Excel ou imagem, até 50 MB.</span></div>'+
+     '<div class="row vidadd"><input class="f grow" id="mDLink" type="url" inputmode="url" placeholder="Ou cole o link de um arquivo do Google Drive (ex.: PDF)" aria-label="Link do arquivo no Google Drive"><input class="f" id="mDName" placeholder="Nome do arquivo" aria-label="Nome do arquivo"><button class="btn" type="button" id="mDAdd">Adicionar link</button></div>':"")+
    '<hr><div class="row between"><h4 class="secttl">Perguntas <span class="hint" id="qCount"></span></h4></div><div id="mQs" style="display:flex;flex-direction:column;gap:10px"></div>'+
    (canWrite?'<div class="row"><button class="btn" type="button" id="mAddQ">+ Adicionar pergunta</button></div>':"")+
    (canWrite?'<hr><div class="row between"><div class="row"><button class="btn grn" type="button" id="mSave">Salvar conteúdo</button><span class="hint" id="mSaveMsg"></span></div>'+(draftNew?"":'<button class="btn danger" type="button" id="mDel">Excluir conteúdo</button>')+"</div>":""));
@@ -584,6 +585,13 @@ function paintMat(){
   if(!canWrite)return;
   $("mUp").onchange=e=>{upload([...e.target.files],false);e.target.value=""};
   $("mVUp").onchange=e=>{upload([...e.target.files],true);e.target.value=""};
+  $("mDAdd").onclick=()=>{
+    const url=$("mDLink").value.trim(),msg=$("mUpMsg");
+    if(!url){msg.textContent="Cole o link do arquivo.";$("mDLink").focus();return}
+    if(!/drive\.google\.com\/(file\/d\/|open\?id=)/.test(url)||!embedUrl(url)){msg.textContent="Use o link de um arquivo do Google Drive (Compartilhar › Copiar link), não de uma pasta.";return}
+    draft.arquivos.push({kind:"doc",url,name:$("mDName").value.trim()||"Documento do Google Drive"});
+    $("mDLink").value="";$("mDName").value="";msg.textContent="Arquivo adicionado. Salve o conteúdo para liberar.";paintFiles();
+  };
   $("mVAdd").onclick=()=>{
     const url=$("mVLink").value.trim(),msg=$("mVMsg");
     if(!url){msg.textContent="Cole o link do vídeo.";$("mVLink").focus();return}
@@ -597,8 +605,8 @@ function paintMat(){
 }
 function paintFiles(){
   const d=draft,row=(f,i)=>{
-    const v=isVid(f),label=f.kind==="link"?esc(f.name)+' <span class="hint">('+vidSource(f.url)+")</span>":esc(f.name);
-    const link=f.kind==="link"?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+label+"</a>":'<a href="#" data-open="'+esc(f.path)+'">'+label+"</a>";
+    const v=isVid(f),label=f.kind==="link"?esc(f.name)+' <span class="hint">('+vidSource(f.url)+")</span>":f.kind==="doc"?esc(f.name)+' <span class="hint">(Google Drive)</span>':esc(f.name);
+    const link=(f.kind==="link"||f.kind==="doc")?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+label+"</a>":'<a href="#" data-open="'+esc(f.path)+'">'+label+"</a>";
     return'<div class="file"><span aria-hidden="true">'+(v?"▶️":"📎")+"</span>"+link+(canWrite?'<button class="xb" type="button" data-fdel="'+i+'">Remover</button>':"")+"</div>"};
   const vids=d.arquivos.map((f,i)=>[f,i]).filter(([f])=>isVid(f)),files=d.arquivos.map((f,i)=>[f,i]).filter(([f])=>!isVid(f));
   $("mVids").innerHTML=vids.length?vids.map(([f,i])=>row(f,i)).join(""):'<span class="hint">Nenhum vídeo ainda.</span>';
