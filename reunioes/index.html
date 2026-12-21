@@ -266,6 +266,8 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
 .cardr .nm2{font:800 24px/1.15 "Roboto Condensed",sans-serif;margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
 .rt{display:inline-block;border:2px solid #fff;border-radius:6px;padding:0 5px;font-size:.62em;line-height:1.35;font-weight:800}
 .rt.r3t{border-color:var(--gold);color:var(--gold)}
+.rt.p3t{background:#7b4fd6;border-color:#b48cff;color:#fff}
+.cardr.p3d{border-color:rgba(180,140,255,.6)}
 .cardr .ft2{margin-top:6px;color:var(--mut);font-size:16px}.cardr .ft2 b{color:var(--gold);font-size:1.25em;font-weight:800}
 .cardr .sub{margin-top:4px;color:var(--mut);font-size:15px}
 .cardr .rs{margin-top:6px;font-size:15px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}
@@ -651,7 +653,7 @@ function cardHtml(r){
   else if(proxIds.has(r.id)){b='Próxima';bc='px'}
   else if(passou){b='Falta marcar';bc='fm'}
   else{b='Agendada';bc='ag'}
-  const rt=r.r3?'<span class="rt r3t" title="Reunião 3 (fechamento)">R3</span>':r.r2?'<span class="rt" title="Reunião 2 (proposta/objeções)">R2</span>':'';
+  const rt=(r.funil==='p3d'?'<span class="rt p3t" title="Reunião do Projeto 3D">3D</span>':'')+(r.r3?'<span class="rt r3t" title="Reunião 3 (fechamento)">R3</span>':r.r2?'<span class="rt" title="Reunião 2 (proposta/objeções)">R2</span>':'');
   const fat=r.fat!==''&&r.fat!=null?fmtFat(r.fat):'—';
   const socio=r.socio?(r.socio_nome?'Sócio '+r.socio_nome:'Com sócio'):'Sem sócio';
   const sub=[(r.seg||[]).map(segNome).join(' / '),socio].filter(Boolean).join(' · ');
@@ -662,7 +664,7 @@ function cardHtml(r){
   if(r.rem_de)rs.push('Era '+r.rem_de+'.');
   if(r.entrega)rs.push('Entrega '+r.entrega+'.');
   if(r.obs)rs.push(r.obs);
-  return `<article class="cardr st-${esc(r.status)}${proxIds.has(r.id)?' prox':''}" data-id="${id}" tabindex="-1">
+  return `<article class="cardr st-${esc(r.status)}${proxIds.has(r.id)?' prox':''}${r.funil==='p3d'?' p3d':''}" data-id="${id}" tabindex="-1">
     <div class="ch"><span class="hr">${esc(r.hora||'--:--')}</span><span class="badge b-${bc}">${esc(b)}</span></div>
     <div class="nm2">${esc(r.cliente||'(sem nome)')}${rt}</div>
     <div class="ft2">Fatura <b>${esc(fat)}</b></div>
@@ -720,7 +722,7 @@ function rowHtml(r){
 
 // ---------- banco (Supabase) ----------
 const SB='https://dqdlnywyiiuaeqvpkuek.supabase.co',KEY='sb_publishable_I0FQ1IXsOipjv14n1EXlaQ_oZrHVd7o';
-const CAMPOS=['id','cliente','data','hora','seg','fat','entrega','socio','socio_nome','closer','status','resultado','obs','remarcacoes','rem_de','sdr','r2','r3'];
+const CAMPOS=['id','cliente','data','hora','seg','fat','entrega','socio','socio_nome','closer','status','resultado','obs','remarcacoes','rem_de','sdr','r2','r3','funil'];
 async function api(path,body){
   const r=await fetch(SB+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}
@@ -864,7 +866,7 @@ $('#frmR').addEventListener('submit',async e=>{
   if(mudou){
     // 2) nova reunião no dia escolhido: sem status, marcada como R2
     const novo={cliente:r.cliente,data:nd,hora:nh,seg:(r.seg||[]).slice(),fat:r.fat,entrega:r.entrega||'',socio:!!r.socio,socio_nome:r.socio_nome||'',
-      closer:r.closer||'',sdr:r.sdr||'',obs:r.obs||'',status:'agendada',resultado:'',remarcacoes:nRem,r2:!!r.r2,r3:!!r.r3,
+      closer:r.closer||'',sdr:r.sdr||'',funil:r.funil||'',obs:r.obs||'',status:'agendada',resultado:'',remarcacoes:nRem,r2:!!r.r2,r3:!!r.r3,
       rem_de:r.data.split('-').reverse().slice(0,2).join('/')+' '+r.hora};
     const nid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     if(!await salvar(nid,novo))return;
