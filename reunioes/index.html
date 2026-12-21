@@ -350,6 +350,7 @@ body.tv .grade.d4 .rod small{display:inline;font-size:1.45vh}body.tv .grade.d4 .
 .agbar{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
 .agbar button{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#032d82;color:#fff;padding:0 14px;font-weight:600}
 .agbar button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--goldtx)}
+.agbar button.agvolta{background:var(--gold);border-color:var(--gold);color:var(--goldtx);font-weight:800}
 .agbar .agsep{width:1px;height:32px;background:rgba(255,255,255,.3);margin:0 4px}
 .agbar button.agsel{outline:3px solid #fff;outline-offset:3px}
 .agst{font-size:13px;color:var(--mut)}
@@ -390,6 +391,24 @@ body.tv .grade.d4 .rod small{display:inline;font-size:1.45vh}body.tv .grade.d4 .
 .aglv .lvn{color:var(--mut);padding:10px 0;font-size:clamp(14px,1.2vw,20px)}
 .aglv .lvoc{font-size:clamp(12px,1vw,16px);color:var(--mut);border-top:1px solid var(--line);padding-top:8px}
 @media(max-width:800px){.aglv{grid-template-columns:1fr}}
+.lvt{display:flex;flex-direction:column;overflow:auto;min-height:0}
+.lvr{display:grid;grid-template-columns:minmax(90px,9vw) repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);flex:1 1 0;min-height:64px}
+.lvr>div{border-left:1px solid var(--line);padding:8px 10px;min-width:0}
+.lvr>div:first-child{border-left:0}
+.lvr.lvhd{flex:none;min-height:0;background:var(--card)}
+.lvhd b{display:block;font:800 clamp(16px,1.6vw,26px)/1.1 "Roboto Condensed",sans-serif}
+.lvhd span{display:block;font-size:12px;color:var(--mut)}
+.lvdia{font:800 clamp(15px,1.4vw,24px)/1.1 "Roboto Condensed",sans-serif;text-transform:capitalize;display:flex;flex-direction:column;justify-content:center}
+.lvdia small{font:600 clamp(12px,1vw,16px)/1.2 Roboto,sans-serif;color:var(--mut)}
+.lvr.hj .lvdia{color:var(--gold)}
+.lvd{display:flex;flex-wrap:wrap;gap:6px;align-content:center}
+.lvd .lv{display:inline-block;background:#0f8a43;color:#fff;border-radius:8px;padding:6px 10px;font:800 clamp(16px,1.4vw,24px)/1 "Roboto Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.lvd .lvn{color:var(--mut);font-size:clamp(13px,1vw,17px)}
+@media(max-width:700px){.lvr{grid-template-columns:70px repeat(3,minmax(0,1fr))}.lvd .lv{padding:4px 6px}}
+body.tv .lvhd b{font-size:3vh}body.tv .lvhd span{font-size:1.4vh}
+body.tv .lvdia{font-size:2.8vh}body.tv .lvdia small{font-size:1.8vh}
+body.tv .lvd{gap:.7vh .5vw}body.tv .lvd .lv{font-size:3vh;padding:.8vh .7vw;border-radius:.8vh}body.tv .lvd .lvn{font-size:2vh}
+body.tv .lvr>div{padding:1vh .8vw}
 body.tv .aglv{gap:1.2vw;padding:1.2vh 1vw}
 body.tv .aglv .lvs{grid-template-columns:repeat(2,minmax(0,1fr));gap:1vh .6vw}
 body.tv .aglv .lv{font-size:3.4vh;padding:1.2vh .5vw}body.tv .aglv .lv small{font-size:1.6vh}
@@ -558,11 +577,11 @@ body.tv .agh>div{font-size:2.3vh}body.tv .agev{font-size:1.9vh}body.tv .aghr{fon
       <button type="button" data-ag="v2">Closer 2</button>
       <button type="button" data-ag="v3">Closer 3</button>
       <span class="agsep"></span>
-      <button type="button" data-ag="fechar">Fechar</button>
+      <button type="button" data-ag="fechar" class="agvolta">← Voltar para Reuniões</button>
     </div>
   </div>
   <div class="aggrid" id="aggrid"></div>
-  <div class="agdica"><span id="agst" class="agst"></span> · Controle: ◀ ▶ escolhe o botão · OK confirma · Voltar fecha · Horários livres mostra onde cabe uma reunião de 1h45 · Todos mostra o dia dos 3 closers · Closer 1, 2 ou 3 mostra a semana</div>
+  <div class="agdica"><span id="agst" class="agst"></span> · Controle: ◀ ▶ escolhe o botão · OK confirma · Voltar do controle volta para as reuniões · Horários livres mostra onde cabe uma reunião de 1h45 · Todos mostra o dia dos 3 closers · Closer 1, 2 ou 3 mostra a semana</div>
 </div>
 <div class="dica">Controle: ▲ ▼ ◀ ▶ escolhe a caixinha · OK abre as ações (resultado, horário, closer) · Voltar fecha · ▲ na primeira fileira vai para ◀ ▶ Hoje · Agendas<span id="dsom"> · Som dos leads: aperte OK uma vez para ativar</span><span id="dtecla"></span></div>
 
@@ -1211,16 +1230,18 @@ $('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if
 const AGENDA_URL='https://script.google.com/macros/s/AKfycbzE7KWtkHgs6EyyMrd2f4fauTgkt0Y_5RJu5nJqkMGE5lwRi1JTvDAyyWFMBWEFQUv2/exec';
 const AG_N=3;
 let agOn=false,agVis=0,agDia=iso(new Date()),agI=1,agDados={},agTimer=null,agMsg='',agLivres=true,agPainel={};
-// horários livres: cada reunião ocupa 1h45; janela de início das 09:00 às 20:00
-const AG_SLOT=105,AG_INI=9*60,AG_ULT=20*60,AG_NOMES={1:'Igor',2:'Talia',3:'Natã'};
+// horários livres: cada reunião ocupa 1h45; janela de início das 09:00 às 19:00; mostra os próximos 5 dias úteis
+const AG_SLOT=105,AG_INI=9*60,AG_ULT=19*60,AG_DIAS=5,AG_NOMES={1:'Igor',2:'Talia',3:'Natã'};
 const agBts=()=>[...document.querySelectorAll('#agbar [data-ag]')];
 function agSeg(s){const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);const w=(t.getDay()+6)%7;return addDias(s,-w)}
-function agJanela(){return agVis&&!agLivres?{ini:agSeg(agDia),dias:7}:{ini:agDia,dias:1}}
+const AG_FERIADOS=['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'];
+function agUteis(s){const out=[];let d=s;while(out.length<AG_DIAS){const[y,m,dd]=d.split('-').map(Number);const w=new Date(y,m-1,dd).getDay();if(w!==0&&w!==6&&!AG_FERIADOS.includes(d.slice(5)))out.push(d);d=addDias(d,1)}return out}
+function agJanela(){if(agLivres){const u=agUteis(agDia);return{ini:agDia,dias:Math.round((new Date(u[u.length-1]+'T12:00:00')-new Date(agDia+'T12:00:00'))/864e5)+1}}return agVis?{ini:agSeg(agDia),dias:7}:{ini:agDia,dias:1}}
 function abreAg(v){agOn=true;if(v==='livres'){agLivres=true;agVis=0}else if(v!=null){agLivres=false;agVis=v}agDia=iso(new Date());agI=agBts().findIndex(b=>b.dataset.ag===(agLivres?'livres':'v'+agVis));if(agI<0)agI=1;$('#ag').hidden=false;pintaAg();carregaAg();clearInterval(agTimer);agTimer=setInterval(()=>{if(agOn)carregaAg()},60000);if(tvOn())manualAte=Date.now()+PAUSA}
 function fechaAg(){agOn=false;$('#ag').hidden=true;clearInterval(agTimer);agTimer=null}
 async function carregaAg(){
   const j=agJanela(),k=j.ini+'|'+j.dias;
-  if(agLivres){try{const r=await api('reu_reunioes?select=hora,closer,status,oculto,cliente&data=eq.'+encodeURIComponent(agDia));agPainel[agDia]=Array.isArray(r)?r:[]}catch(_){}}
+  if(agLivres){try{const r=await api('reu_reunioes?select=data,hora,closer,status,oculto,cliente&data=gte.'+j.ini+'&data=lte.'+addDias(j.ini,j.dias-1));agPainel[k]=Array.isArray(r)?r:[]}catch(_){}}
   if(!AGENDA_URL){agMsg='';pintaAg();return}
   try{const r=await fetch(AGENDA_URL+(AGENDA_URL.includes('?')?'&':'?')+'ini='+j.ini+'&dias='+j.dias,{cache:'no-store'});
     const d=await r.json();if(!d||!Array.isArray(d.closers))throw new Error('resposta');
@@ -1234,36 +1255,36 @@ function agBloq(t){return /travad|bloque|almo[cç]|ocupado|indispon/i.test(t||''
 function agSemAc(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function agLivresDe(ocup,dia){
   const base=new Date(dia+'T00:00:00'),min=x=>(x-base)/6e4,agora=new Date(),out=[];
-  const B=ocup.map(o=>({a:min(o.a),b:Math.max(min(o.b),min(o.a)+AG_SLOT)})).sort((x,y)=>x.a-y.a);
+  const B=ocup.map(o=>({a:min(o.a),b:o.bloq?min(o.b):Math.max(min(o.b),min(o.a)+AG_SLOT)})).sort((x,y)=>x.a-y.a);
   let t=AG_INI;if(dia===iso(agora)){const m=Math.ceil(min(agora)/15)*15;if(m>t)t=m}else if(dia<iso(agora))return out;
   while(t<=AG_ULT){const f=t+AG_SLOT,c=B.find(x=>x.a<f&&x.b>t);if(!c){out.push(t);t=f}else t=Math.ceil(c.b/15)*15}
   return out;
 }
 function pintaLivres(){
-  const g=$('#aggrid'),dia=agDia,d=agDados[dia+'|1'],pn=agPainel[dia]||[];
+  const g=$('#aggrid'),j=agJanela(),k=j.ini+'|'+j.dias,d=agDados[k],pn=agPainel[k]||[],dias=agUteis(agDia),hoje=iso(new Date());
   g.style.cssText='';
   const fm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
-  let fonteGoogle=0;
-  const cols=[1,2,3].map(n=>{
-    const gc=d&&d.closers&&d.closers.find(z=>Number(z.n)===n&&!z.erro);
-    let ocup=[],lista=[];
-    if(gc){fonteGoogle++;(gc.eventos||[]).forEach(e=>{const a=new Date(e.inicio),b=new Date(e.fim);
-        if(e.dia_todo){if(/folga|f[ée]rias|ausente|off|bloque|indispon/i.test(e.titulo||''))ocup.push({a:new Date(dia+'T00:00:00'),b:new Date(addDias(dia,1)+'T00:00:00')});return}
-        if(iso(a)!==dia&&iso(b)!==dia)return;ocup.push({a,b});lista.push(hm(a)+' '+(e.titulo||'ocupado'))})}
-    else{pn.filter(r=>agSemAc(r.closer)===agSemAc(AG_NOMES[n])&&r.hora&&!/^remarcada/.test(r.status||'')&&!(r.oculto&&r.status==='agendada')).forEach(r=>{const a=new Date(dia+'T'+r.hora+':00');ocup.push({a,b:new Date(a.getTime()+AG_SLOT*6e4)});lista.push(r.hora+' '+(r.cliente||'reunião'))});
-      if(n===1){ocup.push({a:new Date(dia+'T12:00:00'),b:new Date(dia+'T13:00:00')});lista.push('12:00 Almoço')}}
+  let fonteGoogle=0;const gN=[1,2,3].map(n=>d&&d.closers&&d.closers.find(z=>Number(z.n)===n&&!z.erro));fonteGoogle=gN.filter(Boolean).length;
+  const nomeDia=s2=>{const[y,m,dd]=s2.split('-').map(Number);const t=new Date(y,m-1,dd);return (s2===hoje?'Hoje':t.toLocaleDateString('pt-BR',{weekday:'long'}).replace('-feira',''))+'<small>'+pad(dd)+'/'+pad(m)+'</small>'};
+  const celula=(n,dia)=>{
+    const gc=gN[n-1];let ocup=[];
+    if(gc){(gc.eventos||[]).forEach(e=>{const a=new Date(e.inicio),b=new Date(e.fim);
+        if(e.dia_todo){if(iso(a)<=dia&&dia<iso(new Date(b.getTime()-1))||iso(a)===dia){if(/folga|f[ée]rias|ausente|off|bloque|indispon/i.test(e.titulo||''))ocup.push({a:new Date(dia+'T00:00:00'),b:new Date(addDias(dia,1)+'T00:00:00')})}return}
+        if(iso(a)!==dia&&iso(b)!==dia)return;ocup.push({a,b,bloq:agBloq(e.titulo)})})}
+    else{pn.filter(r=>r.data===dia&&agSemAc(r.closer)===agSemAc(AG_NOMES[n])&&r.hora&&!/^remarcada/.test(r.status||'')&&!(r.oculto&&r.status==='agendada')).forEach(r=>{const a=new Date(dia+'T'+r.hora+':00');ocup.push({a,b:new Date(a.getTime()+AG_SLOT*6e4)})});
+      if(n===1)ocup.push({a:new Date(dia+'T12:00:00'),b:new Date(dia+'T13:00:00'),bloq:true})}
     const L=agLivresDe(ocup,dia);
-    return `<div class="lvc"><div class="lvh"><b>Closer ${n} · ${esc(AG_NOMES[n])}</b><span>${L.length?L.length+(L.length===1?' horário livre':' horários livres'):'sem horário livre'}${gc?'':' · pelas reuniões do painel'}</span></div>`+
-      (L.length?'<div class="lvs">'+L.map(m=>`<div class="lv">${fm(m)}<small>até ${fm(m+AG_SLOT)}</small></div>`).join('')+'</div>':'<div class="lvn">Nenhum horário de 1h45 livre neste dia.</div>')+
-      (lista.length?'<div class="lvoc">Ocupado: '+esc(lista.sort().join(' · '))+'</div>':'')+'</div>';
-  });
-  g.innerHTML='<div class="aglv">'+cols.join('')+'</div>';
+    return '<div class="lvd">'+(L.length?L.map(m=>`<span class="lv" title="${fm(m)} até ${fm(m+AG_SLOT)}">${fm(m)}</span>`).join(''):'<span class="lvn">sem horário livre</span>')+'</div>';
+  };
+  let html='<div class="lvt"><div class="lvr lvhd"><div></div>'+[1,2,3].map(n=>`<div><b>Closer ${n} · ${esc(AG_NOMES[n])}</b>${gN[n-1]?'':'<span>pelas reuniões do painel</span>'}</div>`).join('')+'</div>';
+  dias.forEach(dia=>{html+=`<div class="lvr${dia===hoje?' hj':''}"><div class="lvdia">${nomeDia(dia)}</div>`+[1,2,3].map(n=>celula(n,dia)).join('')+'</div>'});
+  g.innerHTML=html+'</div>';
   return fonteGoogle;
 }
 function pintaAg(){
   agBts().forEach((b,i)=>{const a=b.dataset.ag;if(/^v\d$/.test(a))b.setAttribute('aria-pressed',String(!agLivres&&a==='v'+agVis));if(a==='livres')b.setAttribute('aria-pressed',String(agLivres));b.classList.toggle('agsel',tvOn()&&i===agI)});
   if(agLivres){
-    $('#agper').textContent='Horários livres · '+fmtDia(agDia);
+    {const u=agUteis(agDia);$('#agper').textContent='Horários livres · próximos 5 dias úteis · '+u[0].split('-').reverse().slice(0,2).join('/')+' a '+u[u.length-1].split('-').reverse().slice(0,2).join('/')+' · reuniões de 1h45, das 9:00 às 19:00'}
     const fg=pintaLivres(),st=$('#agst');
     st.textContent=fg===3?(agMsg||'Agendas do Google'):(AGENDA_URL&&agMsg&&!/Sem conex/.test(agMsg)&&fg?agMsg+' · parte pelas reuniões do painel':'Agenda do Google ainda não ligada: horários calculados pelas reuniões do painel (Clint) e pelo almoço do Igor');
     st.classList.toggle('err',fg<3);return}
