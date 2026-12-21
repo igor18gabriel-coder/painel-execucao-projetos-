@@ -253,6 +253,12 @@ body.tv .sair{font-size:1.47vh;min-height:3.68vh;right:1vw;bottom:.92vh}
 @media(max-width:800px){body:not(.tv) .grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){body:not(.tv) .grade{grid-template-columns:1fr}}
 .grade>.empty{grid-column:1/-1}
+.semdata{margin:0 0 12px;padding:10px 14px;border:2px dashed var(--gold);border-radius:10px;background:rgba(255,206,0,.08);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.semdata b{color:var(--gold);margin-right:4px}
+.semdata .sd{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:15px}
+.semdata .sd small{color:var(--mut)}
+body.tv .semdata{margin:0 0 1vh;padding:.8vh 1vw;gap:.6vh .6vw;border-width:.25vh}
+body.tv .semdata b{font-size:1.9vh}body.tv .semdata .sd{font-size:1.8vh;padding:.4vh .7vw}
 .cardr{position:relative;display:flex;flex-direction:column;min-width:0;min-height:230px;background:var(--card);border:2px solid rgba(255,255,255,.22);border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--ink);overflow:hidden}
 .cardr:hover{border-color:rgba(255,255,255,.5)}
 .cardr.prox{border:3px solid var(--gold)}
@@ -458,7 +464,8 @@ body.tv .agh>div{font-size:2.3vh}body.tv .agev{font-size:1.9vh}body.tv .aghr{fon
     </div>
   </div>
   <p class="note" id="aviso">Carregando reuniões…</p>
-  <div class="grade" id="lista"></div>
+  <div class="semdata" id="semdata" hidden></div>
+<div class="grade" id="lista"></div>
   <section id="dashsec" class="dashsec" aria-label="Resultados">
     <div class="fbar">
       <div class="chips" id="d_presets" role="group" aria-label="Período">
@@ -637,7 +644,7 @@ function render(){
   if(dia===iso(new Date())){const a=new Date(Date.now()-30*60000),lim=pad(a.getHours())+':'+pad(a.getMinutes());const p=vis.find(r=>r.status==='agendada'&&(r.hora||'')>=lim);
     if(p){proxId=p.id;vis.forEach(r=>{if(r.status==='agendada'&&r.hora===p.hora)proxIds.add(r.id)})}}
   $('#lista').innerHTML=vis.length?vis.map(cardHtml).join(''):`<div class="empty">Nenhuma reunião ${filtro?'deste closer ':''}neste dia.<br><button class="btn pri" style="margin-top:12px" data-nova>+ Nova reunião</button></div>`;
-  ajustaGrade();marcaSel(false);
+  pintaSemData();ajustaGrade();marcaSel(false);
   if(typeof focoProximas==='function')requestAnimationFrame(()=>{try{focoProximas()}catch(_){}});
 }
 
@@ -673,6 +680,11 @@ function cardHtml(r){
     <div class="rod"><div><small>SDR</small> <b>${esc(r.sdr||'—')}</b></div><div><small>Closer</small> <b class="${r.closer?'':'vz'}">${esc(r.closer||'Definir')}</b></div></div>
   </article>`;
 }
+let semData=[];
+async function carregaSemData(){try{const r=await api('rpc/reu_sem_data',{});semData=Array.isArray(r)?r:[]}catch(_){}pintaSemData();ajustaGrade()}
+function pintaSemData(){const el=$('#semdata');if(!el)return;const ok=semData.length&&dia===iso(new Date());el.hidden=!ok;if(!ok){el.innerHTML='';return}
+  el.innerHTML='<b>Marcadas no Clint sem data e hora:</b>'+semData.map(x=>`<span class="sd">${esc(x.nome)}${x.funil==='p3d'?' <span class="rt p3t">3D</span>':''} <small>${esc([x.closer&&'closer '+x.closer,x.sdr&&'SDR '+x.sdr].filter(Boolean).join(' · '))}</small></span>`).join('')+'<span class="sd"><small>agende a reunião no card para entrar no painel</small></span>'}
+setTimeout(carregaSemData,1500);setInterval(carregaSemData,60000);
 function ajustaGrade(){
   const g=$('#lista');if(!g)return;const n=g.querySelectorAll('.cardr').length;
   g.classList.remove('d1','d2','d3','d4');g.style.gridAutoRows='';
