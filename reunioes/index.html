@@ -1143,11 +1143,14 @@ $('#bnova').addEventListener('click',()=>abrir(null));
 const tvOn=()=>location.hash==='#tv';
 const relogio=()=>{const d=new Date();$('#rel-hora').textContent=pad(d.getHours())+':'+pad(d.getMinutes());$('#rel-dia').textContent=d.toLocaleDateString('pt-BR',{weekday:'long'});$('#rel-data').textContent=d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})};
 function poeNav(){const n=document.querySelector('.dnav'),m=document.querySelector('.marca'),c=document.querySelector('.marca .clock'),h=document.querySelector('.hd');if(!n||!m||!c||!h)return;if(tvOn()){if(n.parentNode!==m)m.insertBefore(n,c)}else if(n.parentNode!==h)h.appendChild(n)}
-function aplicaTV(){document.body.classList.toggle('tv',tvOn());poeNav();if(tvOn())try{document.body.focus({preventScroll:true})}catch(_){};if(tvOn()){dia=iso(new Date());filtro=''}render();carregar()}
+let eraTV=tvOn();
+function aplicaTV(){document.body.classList.toggle('tv',tvOn());poeNav();if(tvOn())try{document.body.focus({preventScroll:true})}catch(_){};
+  // só abre em hoje na hora de entrar no modo TV; depois não volta mais sozinho para hoje
+  if(tvOn()&&eraTV===false){dia=iso(new Date());filtro=''}if(tvOn())filtro='';eraTV=tvOn();render();carregar()}
 window.addEventListener('hashchange',aplicaTV);
 $('#btv').addEventListener('click',()=>{location.hash='tv';try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(_){}});
 $('#sair').addEventListener('click',()=>{location.hash='';try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}});
-setInterval(()=>{relogio();if(tvOn()){const h=iso(new Date());if(h!==dia){dia=h;carregar()}else render()}},30000);
+setInterval(()=>{relogio();if(tvOn())render()},30000); // não troca o dia: a virada da meia-noite é tratada mais abaixo
 setInterval(()=>{if(!document.querySelector('dialog[open]'))carregar()},20000);
 setInterval(()=>{if(leads.dia===dia)carregarLeads()},10000);
 let manualAte=0;
