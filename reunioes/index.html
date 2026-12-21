@@ -1230,8 +1230,8 @@ $('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if
 const AGENDA_URL='https://script.google.com/macros/s/AKfycbzE7KWtkHgs6EyyMrd2f4fauTgkt0Y_5RJu5nJqkMGE5lwRi1JTvDAyyWFMBWEFQUv2/exec';
 const AG_N=3;
 let agOn=false,agVis=0,agDia=iso(new Date()),agI=1,agDados={},agTimer=null,agMsg='',agLivres=true,agPainel={};
-// horários livres: cada reunião ocupa 2 horas; janela de início das 09:00 às 19:00; mostra os próximos 5 dias úteis
-const AG_SLOT=120,AG_INI=9*60,AG_ULT=19*60,AG_DIAS=5,AG_NOMES={1:'Igor',2:'Talia',3:'Natã'};
+// horários livres: cada reunião ocupa 2 horas; janela de início das 10:00 às 18:00 (reunião fora disso, como às 09:00, continua ocupando o closer); mostra os próximos 5 dias úteis
+const AG_SLOT=120,AG_INI=10*60,AG_ULT=18*60,AG_DIAS=5,AG_NOMES={1:'Igor',2:'Talia',3:'Natã'};
 const agBts=()=>[...document.querySelectorAll('#agbar [data-ag]')];
 function agSeg(s){const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);const w=(t.getDay()+6)%7;return addDias(s,-w)}
 const AG_FERIADOS=['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'];
@@ -1284,7 +1284,7 @@ function pintaLivres(){
 function pintaAg(){
   agBts().forEach((b,i)=>{const a=b.dataset.ag;if(/^v\d$/.test(a))b.setAttribute('aria-pressed',String(!agLivres&&a==='v'+agVis));if(a==='livres')b.setAttribute('aria-pressed',String(agLivres));b.classList.toggle('agsel',tvOn()&&i===agI)});
   if(agLivres){
-    {const u=agUteis(agDia);$('#agper').textContent='Horários livres · próximos 5 dias úteis · '+u[0].split('-').reverse().slice(0,2).join('/')+' a '+u[u.length-1].split('-').reverse().slice(0,2).join('/')+' · reuniões de 2 horas, das 9:00 às 19:00'}
+    {const u=agUteis(agDia);$('#agper').textContent='Horários livres · próximos 5 dias úteis · '+u[0].split('-').reverse().slice(0,2).join('/')+' a '+u[u.length-1].split('-').reverse().slice(0,2).join('/')+' · reuniões de 2 horas, das 10:00 às 18:00'}
     const fg=pintaLivres(),st=$('#agst');
     st.textContent=fg===3?(agMsg||'Agendas do Google'):(AGENDA_URL&&agMsg&&!/Sem conex/.test(agMsg)&&fg?agMsg+' · parte pelas reuniões do painel':'Agenda do Google ainda não ligada: horários calculados pelas reuniões do painel (Clint) e pelo almoço do Igor');
     st.classList.toggle('err',fg<3);return}
