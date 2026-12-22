@@ -1163,7 +1163,7 @@ window.addEventListener('hashchange',aplicaTV);
 $('#btv').addEventListener('click',()=>{location.hash='tv';try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(_){}});
 $('#sair').addEventListener('click',()=>{location.hash='';try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}});
 setInterval(()=>{relogio();if(tvOn())render()},30000); // não troca o dia: a virada da meia-noite é tratada mais abaixo
-setInterval(()=>{if(!document.querySelector('dialog[open]'))carregar()},20000);
+setInterval(()=>{if(!document.querySelector("dialog[open]"))carregar()},10000);
 setInterval(()=>{if(leads.dia===dia)carregarLeads()},10000);
 let manualAte=0;
 const PAUSA=120000; // depois de usar o controle, espera 2 min e volta para as próximas
