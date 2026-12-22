@@ -274,6 +274,13 @@ body.tv .semdata b{font-size:1.9vh}body.tv .semdata .sd{font-size:1.8vh;padding:
 .rt.r3t{border-color:var(--gold);color:var(--gold)}
 .rt.p3t{background:#7b4fd6;border-color:#b48cff;color:#fff}
 .cardr.p3d{border-color:rgba(180,140,255,.6)}
+/* deu venda: quadrado dourado */
+.cardr.vendeu{background:linear-gradient(150deg,#ffe680 0%,#f5c400 50%,#d9a300 100%);border-color:#fff3b8;color:var(--goldtx);box-shadow:0 0 0 2px rgba(245,196,0,.35),0 6px 22px rgba(245,196,0,.35)}
+.cardr.vendeu .ft2,.cardr.vendeu .sub,.cardr.vendeu .rs,.cardr.vendeu .rod small{color:rgba(11,27,63,.78)}
+.cardr.vendeu .ft2 b,.cardr.vendeu .rod b{color:var(--goldtx)}
+.cardr.vendeu .rod{border-top-color:rgba(11,27,63,.25)}
+.cardr.vendeu .badge{background:var(--goldtx);color:var(--gold)}
+.cardr.vendeu.sel,.cardr.vendeu:focus{outline-color:#fff}
 .cardr .ft2{margin-top:6px;color:var(--mut);font-size:16px}.cardr .ft2 b{color:var(--gold);font-size:1.25em;font-weight:800}
 .cardr .sub{margin-top:4px;color:var(--mut);font-size:15px}
 .cardr .rs{margin-top:6px;font-size:15px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}
@@ -675,7 +682,7 @@ function cardHtml(r){
   if(r.rem_de)rs.push('Era '+r.rem_de+'.');
   if(r.entrega)rs.push('Entrega '+r.entrega+'.');
   if(r.obs)rs.push(r.obs);
-  return `<article class="cardr st-${esc(r.status)}${proxIds.has(r.id)?' prox':''}${r.funil==='p3d'?' p3d':''}" data-id="${id}" tabindex="-1">
+  return `<article class="cardr st-${esc(r.status)}${proxIds.has(r.id)?' prox':''}${r.funil==='p3d'?' p3d':''}${r.status==='realizada'&&r.resultado==='venda'?' vendeu':''}" data-id="${id}" tabindex="-1">
     <div class="ch"><span class="hr">${esc(r.hora||'--:--')}</span><span class="badge b-${bc}">${esc(b)}</span></div>
     <div class="nm2"><span class="nmt" title="${esc(r.cliente||'')}">${esc(r.cliente||'(sem nome)')}</span>${rt}</div>
     <div class="ft2">Fatura <b>${esc(fat)}</b></div>
