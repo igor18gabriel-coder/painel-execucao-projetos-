@@ -253,6 +253,8 @@ function embedUrl(u){
   if(h==="drive.google.com"){const i=p.indexOf("d");const fid=i>=0?p[i+1]:x.searchParams.get("id");if(ok(fid))return"https://drive.google.com/file/d/"+fid+"/preview"}
   return null;
 }
+const isPdf=f=>f&&f.kind!=="doc"&&f.path&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||f.path||""));
+const inlinePdf=!/Android/i.test(navigator.userAgent);
 const isVid=f=>f&&(f.kind==="link"||f.kind==="video"||/^video\//.test(f.type||"")||/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name||""));
 const vidSource=u=>{const h=(()=>{try{return new URL(u).hostname}catch(_){return""}})();return/youtu/.test(h)?"YouTube":/vimeo/.test(h)?"Vimeo":/drive\.google/.test(h)?"Google Drive":"link"};
 /* ---------- datas e horários ---------- */
@@ -371,10 +373,12 @@ function buildLesson(){
     (hasTxt?'<div class="txt">'+esc(m.texto)+"</div>":"")+
     (vh?'<div class="vids">'+vh+"</div>":"")+
     files.filter(f=>f.kind==="doc").map(f=>{const e=embedUrl(f.url);return'<figure class="vid doc">'+(e?'<div class="dframe"><iframe src="'+esc(e)+'" title="'+esc(f.name||"Documento")+'" loading="lazy" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>':"")+'<figcaption>📄 '+esc(f.name||"Documento")+(/^https:\/\//.test(f.url||"")?' · <a href="'+esc(f.url)+'" target="_blank" rel="noopener">Abrir em outra aba</a>':"")+"</figcaption></figure>"}).join("")+
-    (files.some(f=>f.kind!=="doc")?'<div class="files">'+files.filter(f=>f.kind!=="doc").map(f=>'<button type="button" class="fbtn" data-open="'+esc(f.path)+'"><span aria-hidden="true">📄</span><span>'+esc(f.name)+"</span></button>").join("")+"</div>":"")+
+    files.filter(f=>isPdf(f)).map(f=>'<figure class="vid doc">'+(inlinePdf?'<div class="dframe"><iframe data-ppath="'+esc(f.path)+'" title="'+esc(f.name||"PDF")+'"></iframe></div>':"")+'<figcaption>📄 '+esc(f.name||"PDF")+' · <button type="button" class="lnk" data-open="'+esc(f.path)+'"><span>Abrir em outra aba</span></button></figcaption></figure>').join("")+
+    (files.some(f=>f.kind!=="doc"&&!isPdf(f))?'<div class="files">'+files.filter(f=>f.kind!=="doc"&&!isPdf(f)).map(f=>'<button type="button" class="fbtn" data-open="'+esc(f.path)+'"><span aria-hidden="true">📄</span><span>'+esc(f.name)+"</span></button>").join("")+"</div>":"")+
     (!hasTxt&&!arqs.length?'<p class="hint">O líder ainda não anexou material neste conteúdo.</p>':"")+
     '<div id="lStudyBox"></div></div></div><div id="lDyn"></div>';
   $("lBody").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openFile(b));
+  $("lBody").querySelectorAll("iframe[data-ppath]").forEach(async fr=>{try{fr.src=await fileUrl(fr.dataset.ppath)+"#view=FitH"}catch(_){fr.parentNode.outerHTML='<p class="hint">Não foi possível carregar o PDF. Verifique a internet.</p>'}});
   $("lBody").querySelectorAll("video[data-vpath]").forEach(async v=>{
     const cap=v.parentNode.querySelector(".vmsg");
     v.addEventListener("error",()=>{cap.innerHTML=' · <button type="button" class="lnk">Não abriu aqui? Abrir em outra aba</button>';cap.querySelector("button").onclick=async()=>{try{window.open(await fileUrl(v.dataset.vpath),"_blank","noopener")}catch(_){toast("Não foi possível abrir o vídeo")}}});
